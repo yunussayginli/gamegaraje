@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameGaraje</title>
+<link rel="stylesheet" href="/shared/theme.css">
+<link rel="stylesheet" href="screen.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- Lobi -->
+<section id="lobby" class="panel">
+  <div class="hazard bar"></div>
+  <div class="lobby-grid">
+    <div class="join-card">
+      <h1 class="display">Game<span>Garaje</span></h1>
+      <p class="step">1. Telefonunu bu bilgisayarla <b>aynı Wi-Fi</b>'ye bağla</p>
+      <p class="step">2. QR kodu okut ya da adrese git</p>
+      <img id="qr" alt="Katılma QR kodu">
+      <p id="url" class="url"></p>
+      <p class="step">Oda kodu</p>
+      <div id="code" class="code display">····</div>
+    </div>
+    <div class="lobby-right">
+      <div class="players-card">
+        <h2 class="display">Garajdakiler <span id="count">0/8</span></h2>
+        <ul id="players"></ul>
+      </div>
+      <div class="games-card">
+        <h2 class="display">Oyunlar</h2>
+        <div id="gameGrid" class="game-grid"></div>
+      </div>
+      <p id="lobbyHint" class="muted">İlk giren oyuncu oda sahibi olur ve oyunu telefondan seçer.</p>
+    </div>
+  </div>
+  <div class="hazard bar"></div>
+</section>
+
+<!-- Duraklatma katmanı -->
+<section id="pauseOverlay" class="pause-overlay hidden">
+  <div class="pause-card">
+    <h2 class="display">DURAKLATILDI</h2>
+    <p class="muted">Oda sahibi telefondan devam edebilir veya menüye dönebilir.</p>
+    <div class="pause-actions">
+      <button id="resumeBtn" class="btn primary" type="button">Devam et</button>
+      <button id="pauseMenuBtn" class="btn" type="button">Menüye dön</button>
+    </div>
+  </div>
+</section>
+
+<!-- Sonuçlar -->
+<section id="results" class="panel hidden">
+  <div class="hazard bar"></div>
+  <div class="results-card">
+    <h2 id="resultsTitle" class="display">Oyun bitti</h2>
+    <ol id="resultList"></ol>
+    <p class="muted">Oda sahibi telefondan <b>Tekrar oyna</b> veya <b>Menüye dön</b> seçebilir.</p>
+  </div>
+  <div class="hazard bar"></div>
+</section>
+
+<div id="toast" class="toast"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="games/registry.js"></script>
+<script src="games/racing.js"></script>
+<script src="games/demo-tap.js"></script>
+<script src="games/planes/world.js"></script>
+<script src="games/planes/plane.js"></script>
+<script src="games/planes/weapons.js"></script>
+<script src="games/planes/bots.js"></script>
+<script src="games/planes/powerups.js"></script>
+<script src="games/planes/render.js"></script>
+<script src="games/planes/planes.js"></script>
+<script src="screen.js"></script>
+</body>
+</html>

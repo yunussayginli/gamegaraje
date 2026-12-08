@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14161a">
+<title>GameGaraje Kumanda</title>
+<link rel="stylesheet" href="/shared/theme.css">
+<link rel="stylesheet" href="controller.css">
+</head>
+<body>
+
+<!-- 1) Katılma ekranı -->
+<section id="join" class="view active">
+  <div class="stripe hazard"></div>
+  <div class="join-box">
+    <h1 class="display">Game<span>Garaje</span></h1>
+    <label>Oda kodu
+      <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" inputmode="text">
+    </label>
+    <label>Adın
+      <input id="name" maxlength="14" autocomplete="off" placeholder="Oyuncu">
+    </label>
+    <button id="joinBtn" class="big display">Garaja gir</button>
+    <p id="joinErr" class="err"></p>
+  </div>
+  <div class="stripe hazard"></div>
+</section>
+
+<!-- 2) Aktif kumanda kabuğu (düzen yöneticisi buraya mount eder) -->
+<section id="play" class="view">
+  <header id="hudBar" class="hud-bar">
+    <div id="meBadge" class="badge display">—</div>
+    <div id="hudText" class="hud-text"></div>
+    <button id="rttBadge" class="rtt-badge" type="button" title="Ağ gecikmesi (RTT)">
+      <span class="rtt-dot"></span>
+      <span id="rttText" class="rtt-text hidden">—</span>
+    </button>
+    <button id="settingsBtn" class="icon-btn hidden" type="button" title="Kumanda ayarları">⚙</button>
+    <button id="pauseHoldBtn" class="pause-hold hidden" type="button" title="Duraklatmak için 0.6 sn basılı tut">
+      <span class="pause-fill"></span>
+      <span class="pause-icon">⏸</span>
+    </button>
+  </header>
+
+  <div id="sensorNotice" class="sensor-notice hidden">
+    <span>Sensör izni alınamadığı veya sensör bulunmadığı için dokunmatik kontrol açıldı. ⚙ Ayarlar'dan değiştirebilirsin.</span>
+    <button type="button" class="small">Tamam</button>
+  </div>
+
+  <div id="a2hsTip" class="a2hs-tip hidden">
+    <span>İpucu: Safari'de <b>Paylaş → Ana Ekrana Ekle</b> ile adres çubuğu olmadan tam ekran oynayabilirsin.</span>
+    <button id="a2hsClose" type="button" class="small">Kapat</button>
+  </div>
+
+  <main id="layoutRoot" class="layout-root"></main>
+
+  <section id="settingsModal" class="settings-modal hidden"></section>
+
+  <div id="pauseSheet" class="pause-sheet hidden">
+    <div class="pause-sheet-card">
+      <h2 class="display">DURAKLATILDI</h2>
+      <p id="pauseSheetMsg" class="hint">Oda sahibinin devam etmesi bekleniyor…</p>
+      <div id="pauseHostBtns" class="row hidden">
+        <button id="ctrlResumeBtn" class="big display" type="button">Devam et</button>
+        <button id="ctrlMenuBtn" class="small" type="button">Menüye dön</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Uyarı katmanı -->
+<div id="overlay" class="overlay hidden"><p id="overlayMsg"></p></div>
+<div id="rotateHint" class="rotate-hint">📱↻ Telefonu yatay çevir</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="sensors.js"></script>
+<script src="settings.js"></script>
+<script src="controller.js"></script>
+<script src="layouts/menu.js"></script>
+<script src="layouts/drive.js"></script>
+<script src="layouts/gamepad.js"></script>
+<script src="layouts/flight.js"></script>
+</body>
+</html>
