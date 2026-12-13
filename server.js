@@ -1,6 +1,7 @@
 // GameGaraje — yerel oyun sunucusu
 // PC tarayıcısı = oyun ekranı, telefonlar = kumanda (Socket.IO ile)
 const fs = require('fs');
+const { randomBytes } = require('node:crypto');
 const os = require('os');
 const path = require('path');
 const http = require('http');
@@ -64,7 +65,7 @@ function makeRoomCode() {
 }
 
 function randomToken() {
-  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+  return randomBytes(24).toString('base64url');
 }
 
 // ---------- Oda durumu ----------
@@ -90,11 +91,69 @@ function ensureHost(room) {
   if (connected[0]) connected[0].isHost = true;
 }
 
+function clearInputs(room) {
+  clearTimeout(room.flush);
+  room.flush = null;
+  room.pending.clear();
+}
+
+function queueFlightInput(io, room, player, data) {
+  const now = Date.now();
+  if (room.paused || data.epoch !== room.epoch || !Number.isSafeInteger(data.q) ||
+      data.q <= player.sequence || !Number.isSafeInteger(data.t) ||
+      now - data.t > 650 || data.t - now > 250 ||
+      !Number.isFinite(data.roll) || !Number.isFinite(data.pitch) || !Number.isFinite(data.throttle) ||
+      (data.boost !== 0 && data.boost !== 1)) return;
+  if (data.keys !== undefined && (!Number.isInteger(data.keys) || data.keys < 0 || data.keys > 15)) return;
+  if (data.life !== undefined && (!Number.isSafeInteger(data.life) || data.life < 1)) return;
+  player.sequence = data.q;
+  const input = {
+    id: player.id, t: Math.min(now, data.t),
+    roll: Math.max(-1, Math.min(1, data.roll)), pitch: Math.max(-1, Math.min(1, data.pitch)),
+    throttle: Math.max(0, Math.min(1, data.throttle)), boost: data.boost,
+  };
+  if (data.life !== undefined) {
+    input.life = data.life;
+    input.keys = data.keys ?? 0;
+  }
+  if (Number.isFinite(data.rtt)) input.rtt = Math.round(Math.max(0, Math.min(60000, data.rtt)));
+  // Aynı iletim aralığında her pilotun yalnız son örneği ekrana gider.
+  room.pending.set(player.id, input);
+  if (room.flush) return;
+  room.flush = setTimeout(() => {
+    room.flush = null;
+    if (!room.pending.size) return;
+    io.to(room.screenId).volatile.emit('flight:inputs', { epoch: room.epoch, samples: [...room.pending.values()] });
+    room.pending.clear();
+  }, 8);
+}
+
 // ---------- Başlat ----------
-(async () => {
+async function start() {
   const lanIp = getLanIp();
   const app = express();
   app.use(express.static(path.join(__dirname, 'public')));
+  app.get('/favicon.ico', (_req, res) => res.status(204).end());
+
+  // Yalnızca ekranın kullandığı tarayıcı modüllerini ve onaylı varlıkları sun.
+  for (const file of ['three.module.js', 'three.core.js']) {
+    app.get('/screen/vendor/' + file, (_req, res) => {
+      res.sendFile(file, { root: path.dirname(require.resolve('three')) });
+    });
+  }
+  for (const file of ['loaders/GLTFLoader.js', 'loaders/HDRLoader.js', 'utils/BufferGeometryUtils.js']) {
+    app.get('/screen/vendor/' + file, (_req, res) => {
+      const source = require.resolve('three/addons/' + file);
+      res.sendFile(path.basename(source), { root: path.dirname(source) });
+    });
+  }
+  const assetRoot = path.join(__dirname, 'screen/public/assets');
+  for (const file of [
+    'models/planes/kirlangic.glb', 'models/planes/kirlangic-mk2.glb',
+    'textures/terrain/rock-face-03/rock-Diffuse.jpg', 'textures/terrain/rock-face-03/rock-nor_gl.jpg',
+  ]) {
+    app.get('/assets/' + file, (_req, res) => res.sendFile(file, { root: assetRoot }));
+  }
 
   const joinUrl = (code) => `https://${lanIp}:${HTTPS_PORT}/controller/${code ? '?room=' + code : ''}`;
 
@@ -113,63 +172,116 @@ function ensureHost(room) {
   const io = new Server({ cors: { origin: true } });
   io.attach(httpServer);
   io.attach(httpsServer);
+  attachRooms(io, joinUrl, { lanIp });
 
+  httpServer.listen(HTTP_PORT, '0.0.0.0');
+  httpsServer.listen(HTTPS_PORT, '0.0.0.0', () => {
+    console.log('\n  🎮  GameGaraje çalışıyor\n');
+    console.log(`  Oyun ekranı (bu bilgisayarda aç):  http://localhost:${HTTP_PORT}`);
+    console.log(`  Telefonlar (aynı Wi-Fi):           https://${lanIp}:${HTTPS_PORT}/controller/`);
+    console.log('\n  Not: telefonda "bağlantı güvenli değil" uyarısı çıkarsa "Gelişmiş → Devam et" de.');
+    console.log('       (Jiroskop izni için HTTPS şart; sertifika yerel ve kendinden imzalı.)\n');
+  });
+}
+
+function attachRooms(io, joinUrl, { lanIp, graceMs = 10000 } = {}) {
   io.on('connection', (socket) => {
     // ===== Oyun ekranı =====
     socket.on('screen:create', (_data, ack) => {
+      if (typeof ack !== 'function') return;
+      if (socket.data.role) return ack({ ok: false, error: 'Bağlantı zaten bir odada.' });
       const code = makeRoomCode();
-      const room = { code, screenId: socket.id, players: new Map(), game: null, state: 'lobby', layout: 'menu', nextId: 1 };
+      const room = { code, screenId: socket.id, players: new Map(), game: null, state: 'lobby',
+        layout: 'menu', nextId: 1, epoch: 0, paused: false, pending: new Map(), flush: null };
       rooms.set(code, room);
       socket.data.role = 'screen';
       socket.data.room = code;
       socket.join(code);
-      ack && ack({ ok: true, code, joinUrl: joinUrl(code), lanIp });
+      ack({ ok: true, code, joinUrl: joinUrl(code), lanIp, serverTime: Date.now() });
       console.log(`[oda] ${code} oluşturuldu`);
     });
 
     // Ekran oyun/durum değiştirince kumandalara bildirir (ör. 'lobby', 'racing')
     socket.on('screen:state', (data) => {
       const room = rooms.get(socket.data.room);
-      if (!room || room.screenId !== socket.id) return;
+      if (!room || room.screenId !== socket.id || !data ||
+          !['lobby', 'playing', 'results'].includes(data.state)) return;
+      if (data.state === 'playing' && (room.state === 'playing' || !data.game)) return;
+      if (data.state === 'results' && room.state !== 'playing') return;
+      clearInputs(room);
+      room.paused = false;
+      room.epoch++;
       room.state = data.state;
       room.game = data.game || null;
       room.layout = data.layout || (room.state === 'playing' ? 'drive' : 'menu');
-      socket.to(room.code).emit('room:state', { state: room.state, game: room.game, layout: room.layout });
+      socket.emit('room:epoch', room.epoch);
+      socket.to(room.code).emit('room:state', roomState(room));
     });
 
     // Ekrandan tek bir oyuncuya mesaj (titreşim, skor, renk vs.)
-    socket.on('screen:toPlayer', ({ playerId, event, payload }) => {
+    socket.on('screen:toPlayer', (data) => {
       const room = rooms.get(socket.data.room);
-      if (!room || room.screenId !== socket.id) return;
+      if (!room || room.screenId !== socket.id || !data) return;
+      const { playerId, event, payload } = data;
+      if (!['menu:list', 'hud:update', 'vibrate', 'race:info', 'game:results'].includes(event)) return;
       const p = room.players.get(playerId);
       if (p && p.connected) io.to(p.socketId).emit(event, payload);
     });
 
     // Ekrandan tüm oyunculara
-    socket.on('screen:broadcast', ({ event, payload }) => {
+    socket.on('screen:broadcast', (data) => {
       const room = rooms.get(socket.data.room);
-      if (!room || room.screenId !== socket.id) return;
+      if (!room || room.screenId !== socket.id || !data) return;
+      const { event, payload } = data;
+      if (!['menu:list', 'game:results', 'game:paused', 'vibrate', 'hud:update'].includes(event)) return;
+      if (event === 'game:paused') {
+        if (room.state !== 'playing' || typeof payload?.paused !== 'boolean' || payload.paused === room.paused) return;
+        room.paused = payload.paused;
+        room.epoch++;
+        clearInputs(room);
+        socket.emit('room:epoch', room.epoch);
+        return socket.to(room.code).emit(event, { paused: room.paused, epoch: room.epoch });
+      }
       socket.to(room.code).emit(event, payload);
     });
 
     // ===== Kumanda (telefon) =====
-    socket.on('controller:join', ({ code, name, token } = {}, ack) => {
-      const reply = (r) => ack && ack(r);
-      code = String(code || '').toUpperCase().trim();
+    socket.on('controller:join', (data, reply) => {
+      if (typeof reply !== 'function') return;
+      const { name, token } = data || {};
+      const code = String(data?.code || '').toUpperCase().trim();
       const room = rooms.get(code);
       if (!room) return reply({ ok: false, error: 'Oda bulunamadı. Kodu kontrol et.' });
+      if (socket.data.role) {
+        const existing = room.players.get(socket.data.playerId);
+        if (socket.data.room === code && existing?.socketId === socket.id) return reply(joined(room, existing));
+        return reply({ ok: false, error: 'Bağlantı zaten bir odada.' });
+      }
 
       // Yeniden bağlanma: aynı token ile gelen oyuncu yerini geri alır
       let player = token && [...room.players.values()].find((p) => p.token === token);
       if (player) {
+        if (player.connected) {
+          const previous = io.sockets.sockets.get(player.socketId);
+          if (previous) {
+            previous.leave(code);
+            previous.data = {};
+            previous.emit('room:closed', { reason: 'Kumanda başka bir bağlantıya geçti.' });
+          }
+          io.to(room.screenId).emit('player:left', { id: player.id });
+        }
+        room.pending.delete(player.id);
         clearTimeout(player.removeTimer);
         player.removeTimer = null;
         player.socketId = socket.id;
         player.connected = true;
         if (name) player.name = String(name).slice(0, 14);
       } else {
-        const activeCount = [...room.players.values()].filter((p) => p.connected).length;
-        if (activeCount >= MAX_PLAYERS) return reply({ ok: false, error: 'Oda dolu (en fazla 8 oyuncu).' });
+        if (room.players.size >= MAX_PLAYERS) {
+          const vacant = [...room.players.values()].find((p) => !p.connected);
+          if (!vacant) return reply({ ok: false, error: 'Oda dolu (en fazla 8 oyuncu).' });
+          removePlayer(room, vacant);
+        }
         player = {
           id: room.nextId++,
           token: randomToken(),
@@ -182,26 +294,32 @@ function ensureHost(room) {
         };
         room.players.set(player.id, player);
       }
+      player.sequence = -1;
       ensureHost(room);
       socket.data.role = 'controller';
       socket.data.room = code;
       socket.data.playerId = player.id;
       socket.join(code);
 
-      reply({ ok: true, player: { id: player.id, name: player.name, color: player.color, isHost: player.isHost },
-        token: player.token, state: room.state, game: room.game, layout: room.layout });
+      reply(joined(room, player));
       io.to(room.screenId).emit('player:joined', { id: player.id, name: player.name, color: player.color });
       broadcastPlayers(room);
     });
 
     // Gecikme ölçümü (RTT)
-    socket.on('gg:ping', (t, ack) => ack && ack(t));
+    socket.on('gg:ping', (t, ack) => {
+      if (typeof ack === 'function') ack(t, Date.now());
+    });
 
     // Kumanda girdisi — çok sık gelir, 'volatile' ile gönderilir (geç kalan paket atlanır)
     socket.on('input', (data) => {
       const room = rooms.get(socket.data.room);
       if (!room || socket.data.role !== 'controller') return;
-      io.to(room.screenId).volatile.emit('input', { id: socket.data.playerId, ...data });
+      const p = room.players.get(socket.data.playerId);
+      if (!p || !p.connected || p.socketId !== socket.id || !data || typeof data !== 'object') return;
+      if (room.game === 'planes3d' && room.state === 'playing') return queueFlightInput(io, room, p, data);
+      if (data.epoch !== undefined) return;
+      io.to(room.screenId).volatile.emit('input', { ...data, id: p.id });
     });
 
     // Tek seferlik eylemler (başlat, menü seçimi vs.) — güvenilir iletim
@@ -209,20 +327,32 @@ function ensureHost(room) {
       const room = rooms.get(socket.data.room);
       if (!room || socket.data.role !== 'controller') return;
       const p = room.players.get(socket.data.playerId);
-      io.to(room.screenId).emit('action', { id: socket.data.playerId, isHost: !!(p && p.isHost), ...data });
+      if (!p || !p.connected || p.socketId !== socket.id || typeof data?.type !== 'string') return;
+      if (data.epoch !== room.epoch && (data.epoch !== undefined || room.game === 'planes3d')) return;
+      if (!p.isHost && data.type !== 'button' && data.type !== 'boost') return;
+      io.to(room.screenId).emit('action', { ...data, epoch: room.epoch, id: p.id, isHost: p.isHost });
     });
 
     socket.on('disconnect', () => {
       const room = rooms.get(socket.data.room);
       if (!room) return;
       if (socket.data.role === 'screen' && room.screenId === socket.id) {
+        clearInputs(room);
         for (const p of room.players.values()) clearTimeout(p.removeTimer);
         io.to(room.code).emit('room:closed');
+        for (const p of room.players.values()) {
+          const controller = io.sockets.sockets.get(p.socketId);
+          if (controller) {
+            controller.leave(room.code);
+            controller.data = {};
+          }
+        }
         rooms.delete(room.code);
         console.log(`[oda] ${room.code} kapandı`);
       } else if (socket.data.role === 'controller') {
         const p = room.players.get(socket.data.playerId);
         if (p && p.socketId === socket.id) {
+          room.pending.delete(p.id);
           p.connected = false;
           p.isHost = false;
           ensureHost(room);
@@ -230,15 +360,30 @@ function ensureHost(room) {
           broadcastPlayers(room);
           clearTimeout(p.removeTimer);
           p.removeTimer = setTimeout(() => {
-            if (!rooms.has(room.code) || p.connected) return;
-            room.players.delete(p.id);
-            io.to(room.screenId).emit('player:removed', { id: p.id });
+            if (rooms.get(room.code) !== room || p.connected) return;
+            removePlayer(room, p);
             broadcastPlayers(room);
-          }, 10000);
+          }, graceMs);
         }
       }
     });
   });
+
+  function removePlayer(room, player) {
+    clearTimeout(player.removeTimer);
+    room.players.delete(player.id);
+    room.pending.delete(player.id);
+    io.to(room.screenId).emit('player:removed', { id: player.id });
+  }
+
+  function roomState(room) {
+    return { state: room.state, game: room.game, layout: room.layout, paused: room.paused, epoch: room.epoch };
+  }
+
+  function joined(room, player) {
+    const { id, name, color, isHost, token } = player;
+    return { ok: true, player: { id, name, color, isHost }, token, serverTime: Date.now(), ...roomState(room) };
+  }
 
   function broadcastPlayers(room) {
     const list = publicPlayers(room);
@@ -249,12 +394,7 @@ function ensureHost(room) {
     }
   }
 
-  httpServer.listen(HTTP_PORT, '0.0.0.0');
-  httpsServer.listen(HTTPS_PORT, '0.0.0.0', () => {
-    console.log('\n  🎮  GameGaraje çalışıyor\n');
-    console.log(`  Oyun ekranı (bu bilgisayarda aç):  http://localhost:${HTTP_PORT}`);
-    console.log(`  Telefonlar (aynı Wi-Fi):           https://${lanIp}:${HTTPS_PORT}/controller/`);
-    console.log('\n  Not: telefonda "bağlantı güvenli değil" uyarısı çıkarsa "Gelişmiş → Devam et" de.');
-    console.log('       (Jiroskop izni için HTTPS şart; sertifika yerel ve kendinden imzalı.)\n');
-  });
-})();
+}
+
+module.exports = { attachRooms };
+if (require.main === module) start();

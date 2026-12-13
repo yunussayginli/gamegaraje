@@ -1,0 +1,11 @@
+# Varlık Kaynakları
+
+| Dosya | Kaynak linki | Yazar | Lisans |
+|---|---|---|---|
+| [Kırlangıç Mk II](models/planes/kirlangic-mk2.glb) | [Stealth Fighter v1](https://tevy.dev/models/stealth-fighter) · [Uyarlama](../../../tools/import-sky-jet.mjs) | tevy.dev · GameGaraje uyarlaması | [CC0 1.0, atıf gerekmiyor](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Mountain Valley yükseklikleri, zemin ayrıntısı, çam silueti ve taşlar | [Arazi](../../../public/screen/games/sky-combat/terrain.mjs), [yüzey](../../../public/screen/games/sky-combat/strata.mjs), [bitki ve taşlar](../../../public/screen/games/sky-combat/vegetation.mjs) | GameGaraje için özgün çalışma | [ISC](../../../package.json) · telif ve izin metnini koru |
+| Gökyüzü, su, motor izleri ve ses sentezi | [Sahne](../../../public/screen/games/sky-combat/valley.mjs), [egzoz](../../../public/screen/games/sky-combat/plumes.mjs), [ses](../../../public/screen/games/sky-combat/audio.mjs) | GameGaraje için özgün çalışma | ISC |
+| [models/planes/kirlangic.glb](models/planes/kirlangic.glb) | Yerel M2 sürümü | GameGaraje için özgün M2 modeli | Projenin ISC lisansı kapsamında |
+| [Rock Face 03 renk](textures/terrain/rock-face-03/rock-Diffuse.jpg) ve [normal](textures/terrain/rock-face-03/rock-nor_gl.jpg) | [Poly Haven](https://polyhaven.com/a/rock_face_03) | Dario Barresi, Rico Cilliers | [CC0, atıf gerekmiyor](https://polyhaven.com/license) |
+
+M2 modeli yedek olarak saklanır. Harici dosyaların kullanım bilgileri [lisans kaydında](../../../docs/ASSET_LICENSES.md) yer alır.

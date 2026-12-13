@@ -202,28 +202,79 @@
     }
   }
 
+  function orientationAxes({ beta, gamma }, angle) {
+    if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return null;
+    if (angle === 90) return { roll: -beta, pitch: gamma };
+    if (angle === 270) return { roll: beta, pitch: -gamma };
+    if (angle === 180) return { roll: -gamma, pitch: -beta };
+    return { roll: gamma, pitch: beta };
+  }
+
+  // Z-X-Y dönüşümünde dünya yukarısının cihaz eksenlerindeki izdüşümü.
+  // Alfa dünya dikeyinde döner, yatış ve yunuslamayı etkilemez.
+  function flightAxes({ beta, gamma }, angle) {
+    if (!Number.isFinite(beta) || !Number.isFinite(gamma) ||
+        Math.abs(beta) > 180 || Math.abs(gamma) > 90) return null;
+    const rad = Math.PI / 180;
+    const x = -Math.cos(beta * rad) * Math.sin(gamma * rad);
+    const y = Math.sin(beta * rad);
+    const z = Math.cos(beta * rad) * Math.cos(gamma * rad);
+    const a = angle * rad;
+    const right = x * Math.cos(a) - y * Math.sin(a);
+    const top = x * Math.sin(a) + y * Math.cos(a);
+    // Sağ kenar aşağıdaysa pozitif yatış, üst kenar aşağıdaysa negatif yunuslama.
+    return {
+      roll: Math.atan2(-right, Math.hypot(top, z)) / rad,
+      pitch: Math.atan2(top, z) / rad,
+    };
+  }
+
+  // Uçuş merkezi oturuma özeldir, direksiyon kalibrasyonunu değiştirmez.
+  function createFlightTilt() {
+    let sample, center, angle;
+    let roll = 0, pitch = 0;
+    let settleUntil = 0;
+    function rotate(now = performance.now()) {
+      center = sample = null;
+      angle = getScreenAngle();
+      roll = pitch = 0;
+      settleUntil = now + 250;
+    }
+    function calibrate() {
+      center = sample;
+      roll = pitch = 0;
+    }
+    function accept(event, now = performance.now()) {
+      const nextAngle = getScreenAngle();
+      if (angle !== undefined && angle !== nextAngle) rotate(now);
+      if (now < settleUntil) return false;
+      const axes = flightAxes(event, nextAngle);
+      if (!axes) return false;
+      sample = axes;
+      if (!center) calibrate();
+      angle = nextAngle;
+      const smoothing = settings.smoothing;
+      roll = smoothing * roll + (1 - smoothing) * wrapAngle(sample.roll - center.roll);
+      pitch = smoothing * pitch + (1 - smoothing) * wrapAngle(sample.pitch - center.pitch);
+      return true;
+    }
+    function read() {
+      const curve = (v) => applyCurve(v, settings.maxAngle, settings.deadzone, settings.exponent);
+      return { roll: curve(settings.invertRoll ? -roll : roll), pitch: curve(settings.invertPitch ? -pitch : pitch) };
+    }
+    return { accept, calibrate, rotate, read };
+  }
+
   function onOrientation(e) {
     if (settings.source !== 'gyro') return;
-    if (e.beta == null || e.gamma == null) return;
+    const angle = getScreenAngle();
+    const axes = orientationAxes(e, angle);
+    if (!axes) return;
     GGSensors.available = true;
     debug.available = true;
     tickHz();
-
-    const angle = getScreenAngle();
-    let rollDeg = e.gamma;
-    let pitchDeg = e.beta;
-    if (angle === 90) {
-      rollDeg = -e.beta;
-      pitchDeg = e.gamma;
-    } else if (angle === 270) {
-      rollDeg = e.beta;
-      pitchDeg = -e.gamma;
-    } else if (angle === 180) {
-      rollDeg = -e.gamma;
-      pitchDeg = -e.beta;
-    }
-    rawRoll = rollDeg;
-    rawPitch = pitchDeg;
+    rawRoll = axes.roll;
+    rawPitch = axes.pitch;
     GGSensors.flatWarning = false;
     debug.flatWarning = false;
     debug.screenAngle = angle;
@@ -248,6 +299,7 @@
     debug,
     PRESET_ANGLES,
     computeAxes,
+    createFlightTilt,
     applyCurve,
     wrapAngle,
 

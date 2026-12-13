@@ -6,6 +6,7 @@
 <title>GameGaraje</title>
 <link rel="stylesheet" href="/shared/theme.css">
 <link rel="stylesheet" href="screen.css">
+<link rel="stylesheet" href="games/sky-combat/session.css">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -63,6 +64,9 @@
 
 <div id="toast" class="toast"></div>
 
+<script type="importmap">
+  { "imports": { "three": "/screen/vendor/three.module.js", "three/addons/": "/screen/vendor/" } }
+</script>
 <script src="/socket.io/socket.io.js"></script>
 <script src="games/registry.js"></script>
 <script src="games/racing.js"></script>
@@ -74,6 +78,7 @@
 <script src="games/planes/powerups.js"></script>
 <script src="games/planes/render.js"></script>
 <script src="games/planes/planes.js"></script>
+<script src="games/sky-combat/session.js"></script>
 <script src="screen.js"></script>
 </body>
 </html>

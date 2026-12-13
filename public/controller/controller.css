@@ -25,6 +25,7 @@ input:focus { border-color: var(--hazard); }
 .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
 /* Ortak kumanda kabuğu + HUD */
+#meBadge { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; }
 #play { flex-direction: column; }
 .hud-bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--asphalt-2); border-bottom: 1px solid var(--line); min-height: 48px; }
 .badge { font-size: 18px; padding: 5px 12px; border-radius: 8px; color: var(--asphalt); background: var(--muted); white-space: nowrap; }
@@ -103,6 +104,78 @@ input:focus { border-color: var(--hazard); }
 .flight-btn.fire { background: var(--danger); }
 .flight-btn.boost { background: var(--hazard); }
 .flight-btn.on { filter: brightness(1.2); transform: scale(0.97); }
+
+/* Sky Combat · yatay iki elle kullanım */
+.sky-pad {
+  flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr minmax(192px, 36%) 22%;
+  gap: 2vw; padding: 3vh 4vw; touch-action: none;
+}
+.sky-pad-left, .sky-pad-center, .sky-gas {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 0; min-width: 0; gap: 2vh;
+}
+.sky-stick {
+  position: relative; width: min(30vw, 56vh, 275px); aspect-ratio: 1; flex: none;
+  background: radial-gradient(circle, var(--asphalt-2) 52%, var(--asphalt) 53%);
+  border: 2px solid var(--line); border-radius: 50%; touch-action: none;
+}
+.sky-stick::before, .sky-stick::after { content: ''; position: absolute; background: var(--line); }
+.sky-stick::before { width: 100%; height: 2px; top: 50%; }
+.sky-stick::after { height: 100%; width: 2px; left: 50%; }
+.sky-stick-knob {
+  position: absolute; width: 30%; height: 30%; left: 35%; top: 35%; border-radius: 50%; z-index: 1;
+  background: var(--hazard); border: 3px solid var(--hazard-dark); pointer-events: none;
+}
+.sky-stick.tilt .sky-stick-knob { background: var(--ok); border-color: var(--ink); }
+.sky-axis, .sky-message { font-size: clamp(12px, 1.8vw, 16px); color: var(--ink); margin: 0; text-align: center; }
+.sky-message { color: var(--muted); min-height: 2.5em; display: grid; place-items: center; }
+.sky-modes { display: flex; width: 100%; gap: 4px; }
+.sky-modes button, .sky-center { flex: 1; padding: 8px 4px; min-height: 42px; }
+.sky-invert { display: flex; gap: 4px; width: 100%; }
+.sky-invert button { flex: 1; min-height: 42px; font-size: clamp(11px, 1.45vw, 15px); padding: 3px; }
+.sky-stick.tilt { width: min(29vw, 48vh, 255px); }
+.sky-pad [aria-pressed="true"] { border-color: var(--hazard); color: var(--hazard); }
+.sky-center { width: 100%; flex: 0 0 auto; }
+.sky-center:disabled { opacity: .4; }
+.sky-pad .boost { flex: 1; width: 100%; max-height: 24vh; min-height: 44px; touch-action: none; }
+.sky-gas { padding: 2vh 0; border-radius: 18px; background: var(--asphalt-2); font-weight: 800; }
+.sky-gas output { color: var(--hazard); font-size: 1.25em; font-variant-numeric: tabular-nums; }
+.sky-track { flex: 1; min-height: 0; width: 85%; touch-action: none; cursor: ns-resize; }
+.sky-gas input {
+  width: 100%; height: 100%; padding: 0; margin: 0; writing-mode: vertical-lr; direction: rtl;
+  appearance: none; -webkit-appearance: none; pointer-events: none;
+  background:
+    linear-gradient(to top, var(--hazard) var(--level), var(--line) var(--level)) center / 10px 100% no-repeat,
+    repeating-linear-gradient(to top, var(--muted) 0 1px, transparent 1px 10%) center / 48% 100% no-repeat;
+}
+.sky-gas input::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none; width: min(10vw, 82px); height: 24px;
+  background: var(--hazard); border: 2px solid var(--hazard-dark); border-radius: 7px;
+}
+.sky-gas input::-moz-range-thumb {
+  width: min(10vw, 82px); height: 24px;
+  background: var(--hazard); border: 2px solid var(--hazard-dark); border-radius: 7px;
+}
+.sky-pad.armed { grid-template-columns: 30% 26% 11% 1fr; gap: 1.2vw; padding: 2vh 2vw; }
+.armed .sky-stick { width: min(27vw, 53vh, 260px); }
+.armed .sky-stick.tilt { width: min(27vw, 43vh, 220px); }
+.armed .sky-pad-center, .armed .sky-pad-left { gap: 1.3vh; font-size: clamp(11px, 1.6vw, 15px); }
+.armed .sky-modes button, .armed .sky-center { min-width: 0; padding: 2px; font-size: inherit; }
+.sky-actions { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr 1fr 1.4fr; gap: 1.4vh 5px; min-height: 0; }
+.sky-actions button, .sky-alert {
+  border-radius: 12px; border: 1px solid var(--line); color: var(--ink); background: var(--asphalt-2);
+  font: 750 clamp(12px, 1.65vw, 19px) system-ui; touch-action: none; padding: 3px;
+}
+.sky-alert, .sky-actions [data-key="2"], .sky-actions [data-key="1"] { grid-column: span 2; }
+.sky-alert { text-align: center; color: var(--hazard); padding: 1vh 2px; }
+.sky-alert.urgent { background: #982c32; color: white; }
+.sky-actions [data-key="1"] {
+  font-size: clamp(16px, 2.4vw, 32px); color: white; border-color: #ff976f;
+  background: linear-gradient(90deg, #9f3028 var(--heat, 0%), #dc5035 var(--heat, 0%));
+}
+.sky-actions .locked { border-color: #71ecb4; color: #71ecb4; }
+.sky-actions button.on { box-shadow: inset 0 0 0 3px white; transform: scale(.97); }
+.sky-actions button:disabled { opacity: .55; }
 
 .overlay { position: fixed; inset: 0; background: rgba(20, 22, 26, .92); display: flex; align-items: center; justify-content: center; z-index: 15; text-align: center; padding: 24px; font-size: 20px; }
 .rotate-hint { display: none; position: fixed; inset: 0; z-index: 20; background: var(--asphalt); align-items: center; justify-content: center; font-size: 24px; }

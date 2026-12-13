@@ -10,6 +10,7 @@ Her faz kendi klasöründe üç dosya içerir:
 | `PROMPT.md` | Sen → ajana yapıştır | Ajanı başlatan hazır prompt (kurallar + bağlam + görev) |
 
 Tüm fazlarda geçerli ortak kurallar: [`AJAN-KURALLARI.md`](AJAN-KURALLARI.md). Faz sırası: [`ROADMAP.md`](ROADMAP.md).
+3D fazlar için indirmen gereken modeller, dokular ve sesler: [`ASSETS.md`](ASSETS.md) — her fazdan önce o fazın listesine bak.
 
 ## İş akışı
 

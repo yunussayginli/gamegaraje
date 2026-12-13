@@ -9,6 +9,8 @@
 
   // Oyunun platformla konuştuğu API
   const api = {
+    engine: { load: () => import('./engine/webgl.mjs') },
+    returnToLobby() { flow.returnToLobby(); },
     sendTo(playerId, event, payload) {
       if (playerId < 0) return; // klavye oyuncusu
       socket.emit('screen:toPlayer', { playerId, event, payload });
@@ -28,6 +30,8 @@
   // ---------- 1. room: oda ve oyuncu yönetimi ----------
   const room = {
     code: null,
+    epoch: null,
+    serverOffset: 0,
     players: new Map(), // id -> { id, name, color, connected, isHost, rtt? }
 
     connectedPlayers() {
@@ -35,7 +39,10 @@
     },
 
     create() {
+      const start = performance.now();
       socket.emit('screen:create', {}, (res) => {
+        if (!res.ok) return;
+        room.serverOffset = res.serverTime - (start + performance.now()) / 2;
         room.code = res.code;
         $('code').textContent = res.code;
         $('url').textContent = res.joinUrl;
@@ -43,14 +50,24 @@
         room.players.clear();
         ui.renderPlayers();
         ui.renderGames();
-        flow.setPhase('lobby', 'menu', null);
+        // Yeni oda açılırken önceki oturumun kaynaklarını da bırak.
+        flow.returnToLobby();
       });
     },
   };
 
-  socket.on('connect', () => { if (!room.code) room.create(); });
-  // Sunucu yeniden başlarsa oda kaybolur — yenisini aç
-  socket.io.on('reconnect', () => { room.code = null; room.create(); });
+  socket.on('connect', room.create);
+  socket.on('room:epoch', (epoch) => { room.epoch = epoch; });
+  socket.on('disconnect', () => {
+    room.code = room.epoch = null;
+    room.players.clear();
+    flow.returnToLobby();
+    ui.renderPlayers();
+    ui.renderGames();
+    $('code').textContent = '····';
+    $('qr').removeAttribute('src');
+    $('url').textContent = 'Bağlantı bekleniyor…';
+  });
 
   socket.on('room:players', (list) => {
     const prevRtt = new Map();
@@ -67,6 +84,7 @@
   socket.on('player:joined', (p) => {
     toast(`${p.name} garaja girdi`);
     api.sendTo(p.id, 'menu:list', flow.menuPayload());
+    if (flow.phase === 'results') api.sendTo(p.id, 'game:results', flow.results);
     if (flow.game && flow.phase === 'playing') {
       flow.game.addPlayer({ ...p, connected: true });
     }
@@ -91,7 +109,7 @@
     ui.renderGames();
   });
 
-  socket.on('input', (data) => {
+  function handleInput(data) {
     if (data && typeof data.rtt === 'number') {
       const p = room.players.get(data.id);
       if (p) {
@@ -102,9 +120,25 @@
     if (flow.game && flow.phase === 'playing' && !flow.paused) {
       flow.game.onInput(data.id, data);
     }
+  }
+
+  socket.on('input', (data) => {
+    if (flow.phase !== 'playing' || flow.activeGameId !== 'planes3d') handleInput(data);
+  });
+  socket.on('flight:inputs', ({ epoch, samples }) => {
+    if (flow.phase !== 'playing' || flow.activeGameId !== 'planes3d' || flow.paused || epoch !== room.epoch) return;
+    const now = performance.now() + room.serverOffset;
+    for (const sample of samples) {
+      const age = Math.max(0, now - sample.t);
+      if (age >= 650) continue;
+      sample.age = age / 1000;
+      handleInput(sample);
+    }
   });
 
-  socket.on('action', (a) => flow.handleAction(a));
+  socket.on('action', (a) => {
+    if (a.epoch === room.epoch) flow.handleAction(a);
+  });
 
   // ---------- 2. ui: DOM ve görsel katmanlar ----------
   const ui = {
@@ -219,6 +253,7 @@
     },
 
     renderResults(results, def) {
+      $('results').classList.toggle('sky-results', def?.id === 'planes3d');
       $('resultsTitle').textContent = def ? `${def.name} — Sonuçlar` : 'Oyun bitti';
       const ol = $('resultList');
       ol.innerHTML = '';
@@ -329,6 +364,7 @@
     activeGameId: null,
     paused: false,
     game: null,
+    results: null,
 
     menuPayload() {
       return {
@@ -350,11 +386,13 @@
 
     setPhase(p, layout, gameId) {
       flow.phase = p;
+      if (p !== 'results') flow.results = null;
+      room.epoch = null;
       ui.updatePanels(p, flow.paused);
-      socket.emit('screen:state', { state: p, game: gameId || null, layout: layout || 'menu' });
+      if (room.code) socket.emit('screen:state', { state: p, game: gameId || null, layout: layout || 'menu' });
       if (p === 'lobby') {
         bgAnim.start();
-        flow.broadcastMenu();
+        if (room.code) flow.broadcastMenu();
       } else {
         bgAnim.stop();
       }
@@ -405,6 +443,7 @@
     pauseGame() {
       if (flow.phase !== 'playing' || !flow.game || flow.paused) return;
       flow.paused = true;
+      room.epoch = null;
       if (flow.game.pause) flow.game.pause();
       ui.updatePanels(flow.phase, true);
       api.broadcast('game:paused', { paused: true });
@@ -414,6 +453,7 @@
       if (flow.phase !== 'playing' || !flow.game || !flow.paused) return;
       flow.paused = false;
       if (flow.game.resume) flow.game.resume();
+      room.epoch = null;
       ui.updatePanels(flow.phase, false);
       api.broadcast('game:paused', { paused: false });
     },
@@ -428,6 +468,7 @@
     },
 
     showResults(results) {
+      flow.results = results || [];
       const def = games.find((g) => g.id === flow.activeGameId);
       if (flow.game) {
         flow.game.destroy();

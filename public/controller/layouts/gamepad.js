@@ -1,7 +1,6 @@
 // GameGaraje — genel gamepad düzeni (dinamik analog çubuk + A/B/C/D butonları)
 (function () {
   const RADIUS = 70;
-  const DEADZONE = 0.12;
   const KEYS = ['a', 'b', 'c', 'd'];
 
   let rootEl = null;
@@ -27,15 +26,9 @@
     const ky = Math.sin(angle) * clamped;
     if (knobEl) knobEl.style.transform = `translate(${kx}px, ${ky}px)`;
 
-    const norm = Math.min(1, dist / RADIUS);
-    if (norm < DEADZONE) {
-      stickX = 0;
-      stickY = 0;
-      return;
-    }
-    const mag = (norm - DEADZONE) / (1 - DEADZONE);
-    stickX = Math.round(Math.cos(angle) * mag * 100) / 100;
-    stickY = Math.round(Math.sin(angle) * mag * 100) / 100;
+    const axes = window.GGC.stickAxes(dx, dy, RADIUS);
+    stickX = axes.x;
+    stickY = axes.y;
   }
 
   function resetStick() {

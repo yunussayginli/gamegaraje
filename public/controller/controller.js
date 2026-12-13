@@ -9,6 +9,11 @@
   const GGS = window.GGSensors;
   const sensors = {
     enable: () => GGS.start(),
+    createFlightTilt: () => GGS.createFlightTilt(),
+    getInversion: (axis) => !!GGS.settings[axis],
+    toggleInversion: (axis) => {
+      if (axis === 'invertRoll' || axis === 'invertPitch') GGS.updateSettings({ [axis]: !GGS.settings[axis] });
+    },
     getMode: () => GGS.getControlMode(),
     setMode: (m) => GGS.setControlMode(m),
     toggleMode: () => GGS.toggleControlMode(),
@@ -28,6 +33,13 @@
   window.GGC = {
     layouts,
     sensors,
+    stickAxes(dx, dy, radius) {
+      const distance = Math.hypot(dx, dy);
+      const deadzone = 0.12;
+      const magnitude = Math.max(0, (Math.min(1, distance / radius) - deadzone) / (1 - deadzone));
+      const scale = magnitude / (distance || 1);
+      return { x: Math.round(dx * scale * 100) / 100, y: Math.round(dy * scale * 100) / 100 };
+    },
     registerLayout(name, def) {
       if (name && def) layouts[name] = def;
     },
@@ -56,6 +68,10 @@
     let currentLayout = null;
     let lastSent = '';
     let pendingRtt = null;
+    let sequence = 0;
+    let epoch = 0;
+    let serverOffset = 0;
+    let joined = false;
 
     function showView(view) {
       document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === view));
@@ -100,8 +116,8 @@
       sensors,
       getState() { return state; },
       sendAction(payload) {
-        if (!state.room) return;
-        socket.emit('action', payload);
+        if (!socket.connected || !joined) return;
+        socket.emit('action', { ...payload, epoch });
       },
       vibrate(ms) {
         if (navigator.vibrate) navigator.vibrate(ms || 30);
@@ -128,15 +144,18 @@
       if (currentLayout && currentLayout.mount) currentLayout.mount($('layoutRoot'), ctx);
     }
 
-    function applyRoomState(roomState, layoutName, gameId) {
+    function applyRoomState({ state: roomState, layout: layoutName, game: gameId, paused, epoch: revision }) {
+      epoch = revision;
       state.roomState = roomState || 'lobby';
       state.game = gameId || null;
-      if (state.roomState !== 'playing') state.paused = false;
+      showIdentity();
+      state.paused = state.roomState === 'playing' && !!paused;
       const target = layoutName || (state.roomState === 'playing' ? 'drive' : 'menu');
       state.layout = target;
       showView('play');
       updatePauseUi();
-      switchLayout(target);
+      const variant = target + ':' + state.game;
+      switchLayout(layouts[variant] ? variant : target);
     }
 
     // ---------- Katılma ----------
@@ -157,18 +176,21 @@
 
     function join(code, name) {
       $('joinErr').textContent = '';
-      const token = LS.get('gg_token_' + code);
+      const token = state.room === code && state.token ? state.token : LS.get('gg_token_' + code);
+      const sentAt = performance.now();
       socket.emit('controller:join', { code, name, token }, (res) => {
         if (!res || !res.ok) {
-          $('joinErr').textContent = (res && res.error) || 'Bağlanılamadı.';
-          showView('join');
+          leaveRoom({ reason: (res && res.error) || 'Bağlanılamadı.' });
           return;
         }
+        joined = true;
+        lastSent = '';
+        serverOffset = res.serverTime - (sentAt + performance.now()) / 2;
         state.room = code;
         state.token = res.token;
         LS.set('gg_token_' + code, res.token);
         setMe(res.player);
-        applyRoomState(res.state, res.layout, res.game);
+        applyRoomState(res);
         overlay(null);
       });
     }
@@ -177,23 +199,40 @@
       if (state.room) join(state.room, LS.get('gg_name') || 'Oyuncu');
     });
     socket.on('disconnect', () => {
+      joined = false;
+      cancelHold();
+      currentLayout?.resetInput?.();
       if (state.room) overlay('Bağlantı koptu, yeniden bağlanılıyor…');
     });
-    socket.on('room:closed', () => {
+    socket.on('room:closed', leaveRoom);
+    function leaveRoom(info) {
+      joined = false;
+      cancelHold();
       state.room = null;
+      state.token = state.me = null;
+      state.paused = false;
+      state.results = [];
+      state.players = [];
+      state.menu = { selectedId: null, games: [] };
       if (currentLayout && currentLayout.unmount) currentLayout.unmount();
       currentLayout = null;
       currentLayoutName = null;
       document.body.classList.remove('need-landscape');
       overlay(null);
       showView('join');
-      $('joinErr').textContent = 'Oyun ekranı kapandı. Yeni oda koduyla tekrar katıl.';
-    });
+      $('joinErr').textContent = info?.reason || 'Oyun ekranı kapandı. Yeni oda koduyla tekrar katıl.';
+    }
+
+    function showIdentity() {
+      if (!state.me) return;
+      const flight = state.game === 'planes3d' && state.roomState === 'playing';
+      $('meBadge').textContent = (flight ? '#' + state.me.id + ' · ' : '') + state.me.name;
+      $('meBadge').style.background = state.me.color;
+    }
 
     function setMe(p) {
       state.me = { ...(state.me || {}), ...p };
-      $('meBadge').textContent = state.me.name;
-      $('meBadge').style.background = state.me.color;
+      showIdentity();
       updatePauseUi();
       if (currentLayout && currentLayout.onRoomUpdate) currentLayout.onRoomUpdate(state);
     }
@@ -203,7 +242,7 @@
       state.players = Array.isArray(list) ? list : [];
       if (currentLayout && currentLayout.onRoomUpdate) currentLayout.onRoomUpdate(state);
     });
-    socket.on('room:state', ({ state: s, game, layout }) => applyRoomState(s, layout, game));
+    socket.on('room:state', applyRoomState);
     socket.on('menu:list', (payload) => {
       if (!payload) return;
       state.menu = payload;
@@ -213,8 +252,11 @@
       state.results = Array.isArray(results) ? results : [];
       if (currentLayout && currentLayout.onRoomUpdate) currentLayout.onRoomUpdate(state);
     });
-    socket.on('game:paused', ({ paused }) => {
+    socket.on('game:paused', ({ paused, epoch: revision }) => {
+      epoch = revision;
       state.paused = !!paused;
+      if (paused) currentLayout?.resetInput?.();
+      lastSent = '';
       updatePauseUi();
     });
     socket.on('hud:update', (data) => {
@@ -281,8 +323,9 @@
     setInterval(() => {
       if (!socket.connected) return;
       const t0 = performance.now();
-      socket.emit('gg:ping', t0, (sent) => {
+      socket.emit('gg:ping', t0, (sent, serverTime) => {
         const ms = Math.max(0, Math.round(performance.now() - sent));
+        if (ms < 400) serverOffset = serverTime - sent - ms / 2;
         updateRttUi(ms);
         if (state.room) {
           if (state.roomState === 'playing' && !state.paused) pendingRtt = ms;
@@ -292,20 +335,27 @@
     }, 2000);
 
     // ---------- 30 Hz girdi döngüsü ----------
+    let lastSample = 0;
     setInterval(() => {
-      if (!state.room || state.roomState !== 'playing' || state.paused) return;
+      if (!socket.connected || !joined || state.roomState !== 'playing' || state.paused) return;
       if (!currentLayout || !currentLayout.readInput) return;
       const payload = currentLayout.readInput();
       if (!payload) return;
       const key = JSON.stringify(payload);
+      const now = performance.now();
       if (pendingRtt !== null) {
         payload.rtt = pendingRtt;
         pendingRtt = null;
-        socket.emit('input', payload);
-        lastSent = key;
-        return;
+      } else if (key === lastSent) {
+        if (currentLayout.refreshMs ? now - lastSample < currentLayout.refreshMs : Math.random() >= 0.15) return;
       }
-      if (key !== lastSent || Math.random() < 0.15) socket.emit('input', payload);
+      if (currentLayout.refreshMs) {
+        payload.epoch = epoch;
+        payload.q = ++sequence;
+        payload.t = Math.round(now + serverOffset);
+        socket.volatile.emit('input', payload);
+      } else socket.emit('input', payload);
+      lastSample = now;
       lastSent = key;
     }, 33);
 

@@ -22,6 +22,8 @@ Mevcut oyunlar: **Araba Yarışı** (en fazla 8 oyuncu, 3 tur) ve **Hızlı Parm
 
 ## Kumanda ve Akış
 
+[Sky Combat M6](docs/SKY_COMBAT.md) tek kişiyle test uçuşu, 2–8 pilotla **Herkes tek** maçı açar. Telefonundaki numara ve renkle kameranı bul. Joystick veya jiroskopla uç, gazı sürükle ve hızlanmak için **HIZ** tuşuna bas. Ortak ekrandaki **☰** menüsünden görüntü kalitesini, hareket efektlerini ve ses düzeylerini ayarlayabilir veya lobiye dönebilirsin. **V** görünümü değiştirir, **F3** ölçümleri açar.
+
 - **Lobi (`menu`)**: Oda sahibi telefonundan oyunları gezer ve başlatır; diğer telefonlar seçimi ve bekleme bilgisini görür.
 - **Sürüş (`drive`)**: Telefonu yatay tut, **direksiyon gibi sağa-sola eğ** (Ortala ile sıfırla) veya **Eğme/Dokunmatik** düğmesiyle dokunmatik ◀ ▶ moduna geç. Sağda **GAZ** ve **FREN**.
 - **Gamepad (`gamepad`)**: Solda dokunulan yerde açılan dinamik analog çubuk, sağda oyuna göre etiketlenebilen **A / B / C / D** düğmeleri.
@@ -38,19 +40,22 @@ Mevcut oyunlar: **Araba Yarışı** (en fazla 8 oyuncu, 3 tur) ve **Hızlı Parm
 
 ## Test
 
+Sky Combat için [varlık yönetimi](docs/ASSETS.md) ve [M6.1 ölçümleri](docs/M6_1_AUDIT.md) yükleme, yedekler ve tarayıcıda doğrulama adımlarını içerir.
+
 ```
 npm test
 ```
-(`tests/run.js`, Node üzerinde tarayıcısız oyun simülasyonlarını çalıştırır.)
+`tests/run.js` birim testlerini, oyun simülasyonlarını ve yerel Socket.IO testini çalıştırır.
 
 ## Yapı
 
 ```
 server.js                      Express + Socket.IO (HTTP :3000, HTTPS :3443), oda, 10 sn kopma zamanlayıcısı, QR
 public/screen/                 Oyun ekranı (lobi kartları, durum makinesi, duraklatma, sonuç ekranı)
-public/screen/games/           registry.js + oyun modülleri (racing.js, demo-tap.js)
+public/screen/games/           registry.js + oyun modülleri (racing.js, demo-tap.js, planes/, sky-combat/)
+public/screen/engine/          İhtiyaç anında yüklenen WebGL çizicisi ve GLB yükleyici
 public/controller/             Telefon kumanda kabuğu ve düzen yöneticisi (GGC)
-public/controller/layouts/     Kumanda düzenleri (menu.js, drive.js, gamepad.js, flight.js)
+public/controller/layouts/     Menü, sürüş, gamepad, 2D uçuş ve Sky Combat kumandaları
 public/shared/theme.css        Ortak tema değişkenleri
 tests/                         Node simülasyon testleri (run.js, sim-racing.js, sim-demo-tap.js)
 ```
@@ -59,12 +64,13 @@ tests/                         Node simülasyon testleri (run.js, sim-racing.js,
 | Kimden → Kime | Olay | İçerik |
 |---|---|---|
 | Ekran → Sunucu | `screen:create` | oda kodu döner |
-| Telefon → Sunucu | `controller:join` | `{code, name, token}` → `{player, token, state, game, layout}` |
+| Telefon → Sunucu | `controller:join` | `{code, name, token}` → `{player, token, state, game, layout, paused, epoch, serverTime}` |
 | Telefon → Ekran | `input` (~30 Hz, volatile) | düzene özel eksenler (`{steer, gas, brake}` veya `{x, y}`) |
+| Telefon → Sunucu → Ekran | Sky Combat `input` → `flight:inputs` | [Zaman, sıra ve pilot doğrulaması](docs/ARCHITECTURE.md) |
 | Telefon → Ekran | `action` (güvenilir) | `{type: 'menu:prev' | 'menu:next' | 'menu:focus' | 'menu:select' | 'menu:back' | 'pause' | 'resume' | 'replay' | 'button'}` |
 | Ekran → Telefon | `screen:toPlayer` / `broadcast` | `hud:update`, `menu:list`, `game:paused`, `game:results`, `vibrate` |
-| Ekran → Hepsi | `screen:state` → `room:state` | `{state: 'lobby'|'playing'|'results', game, layout}` |
-| Sunucu → Ekran | `player:joined` / `player:left` / `player:removed` | oyuncu katılma, geçici kopma, 10 sn sonra kalıcı silinme |
+| Ekran → Telefon | `screen:state` → `room:state` | `{state: 'lobby'|'playing'|'results', game, layout, paused, epoch}` |
+| Sunucu → Ekran | `player:joined` / `player:left` / `player:removed` | katılım, geçici kopma, en geç 10 sn sonra silinme |
 
 ### Yeni oyun eklemek
 1. `public/screen/games/` altına oyun dosyanı ekle ve `public/screen/index.html` içine `<script>` ile dahil et (`registry.js`'ten sonra).

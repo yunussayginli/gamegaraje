@@ -274,6 +274,7 @@
   }
 
   function showSensorNotice() {
+    if (document.body.classList.contains('need-landscape')) return;
     if (lsGet(NOTICE_KEY) === '1') return;
     lsSet(NOTICE_KEY, '1');
     const el = document.getElementById('sensorNotice');
