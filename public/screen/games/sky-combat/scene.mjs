@@ -44,6 +44,7 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
   const maps = model.getObjectByName('Body').geometry.attributes.uv ? coat(model) : [];
   for (let i = 0; i < 8; i++) {
     const item = aircraft(model);
+    valley.illuminate(item.plane);
     scene.add(item.plane);
     fleet.push(item);
   }

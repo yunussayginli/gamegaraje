@@ -6,6 +6,10 @@
 | Stealth Fighter v1 · tevy.dev | [Özgün sayfa](https://tevy.dev/models/stealth-fighter) · [LOD0](https://tevy.dev/models/stealth-fighter/v1/lod0.glb) ve [LOD2](https://tevy.dev/models/stealth-fighter/v1/lod2.glb) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) · ticari kullanım, değişiklik ve dağıtım serbest, atıf zorunlu değil | [Kırlangıç Mk II](../screen/public/assets/models/planes/kirlangic-mk2.glb) | İki ayrıntı düzeyi tek dosyada. Uçuşa uyarlama, eksen ve merkez düzeltmesi, üç gömülü harita, pilot işaretleri, hareketli yüzeyler ve efekt bağlantıları. |
 | Kırlangıç M2 · GameGaraje | [Proje kaydı](../screen/public/assets/CREDITS.md) · [ISC](../package.json) | [M2](../screen/public/assets/models/planes/kirlangic.glb) | Özgün yedek model. |
 
+## M6.4 atmosfer
+
+[GameGaraje üretimi](../public/screen/games/sky-combat/atmosphere.mjs) gökyüzü, hacim, gölge ve HDR yansıma dokuları bellekte oluşturulur. [Proje lisansı ve kaynak kaydı](../screen/public/assets/CREDITS.md) geçerlidir. Greg Zaal ve Jarod Guest'in [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) panoraması [CC0](https://polyhaven.com/license) kapsamında değerlendirildi. İndirilmedi, pakete eklenmedi.
+
 ## M6.3 arazi
 
 Mountain Valley mevcut Rock Face 03 çiftini kullanır. Yükseklik, çim, toprak, çakıl, kar, çamlar, taşlar ve temas dokusu çalışma anında üretilir. [Özgün kaynak dosyaları ve izinler](../screen/public/assets/CREDITS.md) kayıtlıdır. Harici yükseklik haritası veya yeni varlık eklenmedi.

@@ -1,5 +1,38 @@
 # Sky Combat M6 ölçümleri
 
+## M6.4 · Atmosfer, bulutlar ve ışık
+
+14 Aralık 2026 · M6.3 (`2aaa67d`) → M6.4. İki ayrı geçici kopyada art arda aynı [ölçüm betiği](../tools/profile-sky.js) çalıştırıldı. Başsız Chrome 158, 1600×900, Yüksek, sessiz. Yerel HTTPS kumandalar sırayla eklendi. İki pilotta ortak kamera görüntüsünden sonra bölünmüş görünüme dönüldü. Her satırda geri sayımın bitiminden 700 ms sonra 3,2 saniye, girdi olmadan 178 kare ölçüldü.
+
+| Pilot · iç çözünürlük | FPS | Ort. kare ms | Kare p95 ms | Ort. GPU ms | Çizim | Açılış sn |
+|---|---|---|---|---|---|---|
+| 2 · 1600×900 | 55,36 → 55,36 | 18,06 → 18,06 | 18,6 → 18,6 | 6,07 → 5,45 | 92 → 92 | 2,10 → 2,47 |
+| 4 · 1600×900 | 55,38 → 55,36 | 18,06 → 18,06 | 18,6 → 18,8 | 5,96 → 6,41 | 181 → 181 | 0,67 → 0,61 |
+| 6 · 1536×864 | 55,43 → 55,47 | 18,04 → 18,03 | 18,6 → 18,5 | 3,16 → 5,66 | 242 → 242 | 0,71 → 0,81 |
+| 8 · 1440×810 | 55,43 → 55,33 | 18,04 → 18,07 | 18,5 → 18,6 | 4,88 → 5,10 | 302 → 302 | 0,77 → 0,71 |
+
+Son F3 örneklerinde 15 → 16 doku, M6.4'te sırasıyla 359.941 / 731.775 / 973.221 / 1.213.991 üçgen görüldü. Dört çıkışta WebGL bağlamı kapandı. Eş kamera pozunda tek ve çift görünüm aynı sayıda uçak gölge çizimi yaptı. Ekran yarıları arasında kanal başına 5/255'i aşan fark görülmedi.
+
+Kare aralıkları 18 ms civarında toplandı. Bu kısa koşu 60 FPS'yi veya uzun maç performansını doğrulamaz. 13 Aralık'ta Intel UHD ile ayrı bir denemede hem M6.3 hem ara sürüm sekiz pilotta yaklaşık 6,9 FPS'ye kadar düştü. Nedeni kesinleşmedi. Farklı oturumlar arasındaki değerler doğrudan kıyaslanamaz.
+
+### Bulut ve gölge maliyeti
+
+[Atmosfer ölçümünü](../tools/profile-sky-atmosphere.js) açık lobide Chrome DevTools Snippets üzerinden üç kez çalıştır. İki sabit açı, aynı uçaklar, 1600×900, Yüksek. Her ayarda 20 ısınma ve 90 ölçüm karesi. Aşağıdaki değerler üç koşunun ortalama GPU sürelerinin ortancası ve aralığıdır. Tekrar koşularında Chrome, NVIDIA GeForce RTX 3050 Ti Laptop GPU ve ANGLE D3D11 bildirdi.
+
+| Bulut örneği | Gölge | Ortanca ms | En düşük–yüksek ms |
+|---:|---:|---:|---:|
+| 0 | 1024² | 3,73 | 3,30–3,98 |
+| 3 | 1024² | 4,95 | 4,18–5,10 |
+| 5 | 1024² | 5,73 | 4,95–5,78 |
+| 7 | 1024² | 5,08 | 5,00–6,19 |
+| 9 | 1024² | 5,27 | 5,06–5,91 |
+| 16 | 1024² | 5,58 | 5,00–7,08 |
+| 9 | Kapalı | 6,15 | 6,12–6,53 |
+| 9 | 512² | 4,06 | 3,96–4,26 |
+| 9 | 2048² | 6,00 | 5,05–6,01 |
+
+Sıfır örnek yalnız gökteki bulut çizimini kapatır. Yüzey gölgesi ve HDR yansıması kalır. 1024² haritada 9 örneğin ölçülen farkı +1,54 ms. Yüksek ayarda yakın bulut ayrıntısı için 9, Ultra'da 16 örnek seçildi. Bölünmüş ekranda 3–4 görünümde 7, daha fazlasında 5 örnekle iş sınırlandı. Küçük farklar koşular arası değişkenlik içinde kalıyor. 512² harita iki karede bir yenilenir. Tek bir ayarın her koşulda daha hızlı olduğu sonucu çıkarılamaz. İlk Düşük geçişinde F3 anlık 5,2 FPS gösterdi. Tekrarda 55,1 FPS görüldü.
+
 ## M6.3 · Mountain Valley
 
 13 Aralık 2026 · M6.2 → M6.3. Yerel başsız Chrome, 1600×900 ekran, Yüksek, ses kapalı. Aynı bilgisayarda 2/4/6/8 sanal kumanda sırayla bağlandı. İki pilotta önce V ile ortak görüntü alınıp bölünmüş görünüme dönüldü. Her satırda geri sayımdan 700 ms sonra [3,2 saniyelik ölçüm](../tools/profile-sky.js) bir kez yapıldı. Girdi yoktu. Süreler tüm sahneye, çizimler ve üçgenler son F3 örneğine ait.

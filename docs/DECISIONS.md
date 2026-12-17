@@ -1,5 +1,12 @@
 # 3D entegrasyonu için kararlar ve öneriler
 
+**13 Aralık 2026 · M6.4 atmosfer ve aydınlatma**
+
+- [Atmosfer](../public/screen/games/sky-combat/atmosphere.mjs) tek güneş yönü, irtifaya bağlı ufuk ve Rayleigh ile ileri saçılma yaklaşımı kullanır. Arazi, su, bitkiler ve uçakta uzaklık sisi ile bulut gölgesi doğrusal renk uzayında uygulanır.
+- Düz katmanlar yukarı yaklaşınca gerildi. Kameraya dönen kartların sıralama ve açı sorunlarından kaçınmak için periyodik 256×256×16 RG8 hacim seçildi. Yoğunluk ve güneş geçirgenliği maç başında hesaplanır. Yaklaşık 2 MiB hacim ile 256² gölge alanı ortaktır. Her kamerada yalnız görünen gökyüzü boyunca kısa ışın örneklemesi yapılır. Ufka doğru örnek aralığı sıkışır. Üstte ince bir katman bulunur. Dinamik hava simülasyonu yoktur.
+- [Sabit HDRI adayı](ASSET_LICENSES.md) yerine aynı gökyüzünden 256×128 doğrusal yarım duyarlıklı panorama üretildi. PMREM yansımaları maç boyunca sabittir. Güneş ve yarımküre ışığı göreli şiddetlerle dengelendi. Yakın alan PCF gölgesinde süzme yarıçapı ve normal kaydırması haritanın metre başına çözünürlüğüne bağlıdır. Arazi uçak gölgesini alır. Uzak yamaçlar M6.3 gölgelemesini korur.
+- Mevcut ACES, 1,07 pozlama, sRGB çıkışı ve bağlam düzeyinde MSAA korundu. Renk dengesi ışıklarla ayarlandı. Kar ve gösterge kontrastını korumak için parlama ve ek renk filtresi kullanılmadı. Model AO ve arazi temas dokusu kullanıldığından ek ekran alanı AO geçişi yok. Komşu görünümün piksellerini okuyan bir filtre eklenmedi.
+
 **13 Aralık 2026 · M6.3 Mountain Valley**
 
 [USGS SRTM 1 Arc-Second Global](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-shuttle-radar-topography-mission-srtm-1) yaklaşık 30 m aralıklı açık bir yükseklik kaynağıdır. Doğuş koridorunu ve otomatik rotayı korumak için [sabit tohumlu sırtlar ve aşınma olukları](../public/screen/games/sky-combat/terrain.mjs) seçildi. Harita indirilmez. Yatayda ±7 km içinde adım 50 m, sonrasında ±14 km'ye kadar kademeli artar. Kamera konumuna göre üçgen değiştirmek dikiş ve yükseklik farkı yaratabileceğinden 25 karonun sınırları sabit, görünürlük denetimi kamera başınadır.

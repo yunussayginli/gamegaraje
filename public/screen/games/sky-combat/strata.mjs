@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { air } from './atmosphere.mjs';
 import { sequence, noise } from './terrain.mjs';
 
 // Tek yüzey dokusu. Kırmızı ve yeşil kanallar kabartma, mavi tane, alfa geniş renk değişimi.
@@ -24,7 +25,8 @@ function surfaceMap() {
   return texture;
 }
 
-export function strata(material, textures, detail, cover) {
+export function strata(material, textures, detail, cover, sky) {
+  material.fog = false;
   material.map = surfaceMap();
   const cliffs = !!(textures?.[0] && textures[1]);
   material.defines = { ...material.defines, HAS_CLIFFS: Number(cliffs) };
@@ -33,12 +35,13 @@ export function strata(material, textures, detail, cover) {
       shader.uniforms.cliff = { value: textures[0] };
       shader.uniforms.relief = { value: textures[1] };
     }
+    Object.assign(shader.uniforms, sky.uniforms);
     shader.uniforms.quality = detail;
     shader.uniforms.cover = cover;
     const varying = 'varying vec3 land; varying vec3 slope;\n';
     shader.vertexShader = varying + shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nland = position; slope = normal;');
-    shader.fragmentShader = varying + 'uniform sampler2D cliff, relief; uniform float quality, cover;\n' +
+    shader.fragmentShader = varying + air + 'uniform sampler2D cliff, relief; uniform float quality, cover;\n' +
       shader.fragmentShader.replace('#include <map_fragment>', `
         vec3 N = normalize(slope);
         float dist = distance(cameraPosition, land);
@@ -81,6 +84,9 @@ export function strata(material, textures, detail, cover) {
         tint *= 1. + (seam.b-.5) * (.68*rockMask + .23*frost);
         float contact = texture2D(aoMap, land.xz/12000. + .5).r;
         diffuseColor.rgb = tint * mix(1., contact, (.27 + .58*nearMask) * cover);
+      `).replace('#include <opaque_fragment>', `
+        outgoingLight = aerial(outgoingLight * cloudLight(land),land);
+        #include <opaque_fragment>
       `).replace('#include <aomap_fragment>', '').replace('#include <roughnessmap_fragment>', `
         #include <roughnessmap_fragment>
         roughnessFactor = clamp(.94 - .21*rockMask + .05*frost + .16*fleck - .23*gravel,.46,1.);

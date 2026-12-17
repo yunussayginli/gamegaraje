@@ -2,13 +2,19 @@
 
 **13 Aralık 2026 · [Sky Combat M6](SKY_COMBAT.md) uygulandı.** 1–8 pilot, önceki uçuş ve maç kuralları, telefon düzeni ve SVG referanslı göstergeler korundu. M7 başlatılmadı.
 
-## M6.3 · Devam noktası
+## 14 Aralık 2026 · M6.4 devam noktası
+
+- Atmosfer, bulutlar ve aydınlatma tamamlandı. [Oyun dizininde](../public/screen/games/sky-combat/) `atmosphere.mjs` göğü, ortak bulut hacmini ve HDR yansımasını üretir. `valley.mjs`, `strata.mjs` ve `scene.mjs` irtifa pusunu, güneşi ve gölgeleri uygular. [Kararlar](DECISIONS.md) ve [lisanslar](ASSET_LICENSES.md) güncel. Oyun kuralları ve çarpışma verisi değişmedi.
+- `npm test` 15 dosyada geçti. [Atmosfer testi](../tests/sky-atmosphere.test.js) örnek bütçesini, kameralar arası ortak veriyi ve temizliği doğrular. Chrome'da dört profil, 2/4/6/8 pilot, maç etkileşimi, bozuk doku yedeği ve lobiye dönüş sınandı. [Ölçümler](M6_PERFORMANCE.md) son koşuda 55,3–55,5 FPS gösterdi. Önceki GPU dalgalanması ve tek seferlik profil geçişi takılması açıklanamadı.
+- Yakın gölge alanı ilk pilota bağlıdır. HDR yansıması sabit, bulut tabanı uçuş tavanının üstündedir. Fiziksel telefon ve uzun süreli maç sınanmadı.
+- Sıradaki M6.5 motor efektleri, izler, çatışma efektleri ve kamera sunumu. Başlanmadı. [Şartname](SKY_COMBAT.md), `scene.mjs`, `effects.mjs`, `plumes.mjs`, `aircraft.mjs`, `quality.mjs`, `tests/sky-presentation.test.js` ve `tests/sky-scene.test.js` ile devam et.
+
+## M6.3 · Mountain Valley
 
 - Mountain Valley tamamlandı. [Oyun dizininde](../public/screen/games/sky-combat/) `terrain.mjs` sırtları, geçitleri, akarsuyu ve adalı gölü üretir. `strata.mjs` eğim ve yüksekliğe göre PBR yüzeylerini karıştırır. `vegetation.mjs` 32.135 çam ve 1.700 taş yerleştirir. `valley.mjs` ve `scene.mjs` görünürlük ve kamera açıklığını yönetir.
 - [Karar](DECISIONS.md) gereği çizim ve çarpışma aynı üçgenleri kullanır. Uzak ufukta örnekler seyrekleşir. Uçuş, hasar, sınırlar ve telefon kodu değişmedi. [Lisans kaydı](ASSET_LICENSES.md) ve [kaynaklar](../screen/public/assets/CREDITS.md) güncellendi.
 - `npm test` 14 dosyada geçti. [Vadi testi](../tests/sky-valley.test.js) 200 yükseklik kontrolü, 600 kamera hattı, sınır, temas, yeniden doğuş ve kaynak temizliğini kapsar. Chrome'da dört profil, 2/4/6/8 pilot, maç etkileşimleri, bozuk doku yedeği ve beş çıkış doğrulandı.
 - [Ölçümler](M6_PERFORMANCE.md) 4–8 pilotta hız kaybı gösterdi. Çamlar yakında düz görünebilir. Temas gölgeleri yaklaşık, taşlar ve ağaçlar dekoratif. Fiziksel telefon ve uzun oturum sınanmadı.
-- Sonraki paket M6.4 gökyüzü, atmosfer, bulut, ışık ve gölge. Bu turda başlanmadı. [Şartname](SKY_COMBAT.md), [denetim](M6_1_AUDIT.md), `valley.mjs`, `strata.mjs`, `quality.mjs`, [WebGL çizicisi](../public/screen/engine/webgl.mjs), `tests/sky-presentation.test.js` ve `tests/sky-valley.test.js` ile devam et.
 
 ## M6.2 · Uçaklar
 

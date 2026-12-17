@@ -53,7 +53,9 @@ Ortak ekrandaki **☰ → Görüntü** açılır listesinden seç. Varsayılan *
 | Yüksek | %100 / 1,5 | 1024² / 85 m | %100 / 4900 m | 380 m | 512 |
 | Ultra | %120 / 2 | 2048² / 115 m | %100 / 6300 m | 560 m | 768 |
 
-Üç, beş ve yedi görünümden itibaren 1080p tabanlı çözünürlük tavanı sırasıyla %90, %80 ve %75 olur. Beş veya daha fazla görünümde parçacık bütçesi %25 azalır. Orta profilde gölgeler iki karede bir güncellenir. Yüksek ve Ultra ek bulut katmanları kullanır. Menü beş saniyelik FPS ölçümünden sonra bir profil önerir. **F3** ile [ölçümleri](M6_PERFORMANCE.md) izle.
+Üç, beş ve yedi görünümden itibaren 1080p tabanlı çözünürlük tavanı sırasıyla %90, %80 ve %75 olur. Beş veya daha fazla görünümde parçacık bütçesi %25 azalır. Menü beş saniyelik FPS ölçümünden sonra bir profil önerir. **F3** ile [ölçümleri](M6_PERFORMANCE.md) izle.
+
+Bulut hacmi 3090–4114 m arasındadır. Düşükten Ultra'ya ışın başına en fazla 3, 5, 9 ve 16 örnek alınır. 3–4 görünümde üst sınır 7, 5–8 görünümde 5'tir. Rüzgâr ve ışık tüm kameralarda ortaktır. Yakın gölge haritası ilk pilotu izler. Orta profilde iki karede bir, Yüksek ve Ultra'da kare başına bir kez yenilenir.
 
 **Efektler · Az** kamera sarsıntısını ve hızla değişen görüş açısını kapatır. Tercih yoksa sistemin azaltılmış hareket ayarı kullanılır. Her maçta ortak ekranda **Sesi aç** düğmesine bas. Genel, Motor ve Efekt düzeyleri ile görüntü tercihleri tarayıcıda saklanır. Bölünmüş görünümde canlı pilotların motorları ortak bir ses oluşturur. Tek kamerada olay sesleri izlenen uçağa uzaklıkla azalır.
 
