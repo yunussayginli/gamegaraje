@@ -2,6 +2,7 @@ import * as T from 'three';
 import { buildValley } from './valley.mjs';
 import { Flight, FlightClock } from './flight.mjs';
 import { Deathmatch } from './deathmatch.mjs';
+import { chaseCamera } from './chase.mjs';
 import { effects } from './effects.mjs';
 import { aircraft, coat, sockets } from './aircraft.mjs';
 import { presets } from './quality.mjs';
@@ -31,8 +32,6 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
   let nextPhone = 0;
   const fleet = [];
   const anchor = new T.Vector3();
-  const goal = new T.Vector3(), look = new T.Vector3();
-  const orientation = new T.Euler(0, 0, 0, 'YXZ');
   const clock = new FlightClock();
   let views = [], pilots = [], nextReadout = 0;
   let level = 2;
@@ -65,10 +64,11 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
       }
     }
     match.sync(all);
+    fx.sync(pilots);
     views = layout(pilots.length, divided).map((rect, i) => {
       const pilot = pilots[i];
       const existing = views.find((v) => v.pilot === pilot);
-      const camera = existing?.camera || new T.PerspectiveCamera(59, 1, 0.4, 16000);
+      const chase = existing?.chase || chaseCamera(points);
       const label = document.createElement('span');
       Object.assign(label.style, {
         left: rect.left * 100 + '%', top: rect.top * 100 + '%',
@@ -76,7 +76,7 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
       });
       overlay.append(label);
       const hud = instruments(label, pilot, match);
-      return { ...rect, pilot, hud, camera, focus: existing?.focus || new T.Vector3(), resets: existing?.resets ?? -1 };
+      return { ...rect, pilot, hud, camera: chase.camera, chase };
     });
     valley.setViews(views.length);
     setDetail();
@@ -141,33 +141,9 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
     anchor.copy(fleet[pilots[0].slot].plane.position);
     valley.update(clock.time, anchor);
     const screenAspect = renderer.domElement.clientWidth / renderer.domElement.clientHeight;
-    for (let i = 0; i < views.length; i++) {
-      const view = views[i], camera = view.camera;
-      const target = fleet[view.pilot.slot].plane;
-      const position = target.position;
-      orientation.set(target.rotation.x * 0.81, target.rotation.y, 0);
-      const aspect = screenAspect * view.width / view.height;
-      const distance = view.pilot.hp === 0 ? 70 + (match.r.respawn - view.pilot.wait) * 16 : Math.max(points.Chase.z, 25 / aspect);
-      const framing = distance / points.Chase.z;
-      goal.copy(points.Chase).multiplyScalar(framing).applyEuler(orientation).add(position);
-      look.copy(points.Focus);
-      look.y *= framing;
-      look.applyEuler(orientation).add(position);
-      const resets = pilots[i]?.flight.resets ?? 0;
-      const ease = view.resets !== resets ? 1 : 1 - Math.exp(-9 * delta);
-      const f = view.pilot.flight;
-      const fov = fx.calm ? 59 : 59 + T.MathUtils.clamp((f.state.speed - 111) * .046, -2, 3.5)
-        + (f.boost ? 2.8 : 0);
-      if (Math.abs(fov - camera.fov) > .035) {
-        camera.fov = lerp(camera.fov, fov, 1 - Math.exp(-4 * delta));
-        camera.updateProjectionMatrix();
-      }
-      camera.position.lerp(goal, ease);
-      if (!fx.calm && view.pilot.hurt) camera.position.x += Math.sin(clock.time * 117) * view.pilot.hurt;
-      valley.clearCamera(position, camera.position);
-      view.focus.lerp(look, ease);
-      camera.lookAt(view.focus);
-      view.resets = resets;
+    for (const view of views) {
+      view.chase.update(view.pilot, fleet[view.pilot.slot].plane, screenAspect * view.width / view.height,
+        delta, clock.time, fx.calm, valley.clearCamera);
     }
     engine.render(views, valley.prepare);
     for (const view of views) view.hud.project(view.camera);

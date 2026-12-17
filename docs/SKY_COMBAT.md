@@ -57,7 +57,11 @@ Ortak ekrandaki **☰ → Görüntü** açılır listesinden seç. Varsayılan *
 
 Bulut hacmi 3090–4114 m arasındadır. Düşükten Ultra'ya ışın başına en fazla 3, 5, 9 ve 16 örnek alınır. 3–4 görünümde üst sınır 7, 5–8 görünümde 5'tir. Rüzgâr ve ışık tüm kameralarda ortaktır. Yakın gölge haritası ilk pilotu izler. Orta profilde iki karede bir, Yüksek ve Ultra'da kare başına bir kez yenilenir.
 
-**Efektler · Az** kamera sarsıntısını ve hızla değişen görüş açısını kapatır. Tercih yoksa sistemin azaltılmış hareket ayarı kullanılır. Her maçta ortak ekranda **Sesi aç** düğmesine bas. Genel, Motor ve Efekt düzeyleri ile görüntü tercihleri tarayıcıda saklanır. Bölünmüş görünümde canlı pilotların motorları ortak bir ses oluşturur. Tek kamerada olay sesleri izlenen uçağa uzaklıkla azalır.
+**Efektler · Az** görüş açısını 59°'de tutar, kamera sarsıntısını ve ufuk yatışını kapatır. İzler, alevler ve patlamalar hafifler. Tercih yoksa sistemin azaltılmış hareket ayarı kullanılır. **V** ilk pilotun takip kamerası ile bölünmüş ekran arasında geçiş yapar. Kokpit görünümü yoktur.
+
+İrtifa ve hız arttıkça motorlarda yoğunlaşma izi, sert dönüşlerde kanat uçlarında buhar belirir. Gövde %40 veya altına düştüğünde egzoz izi kararır. Altın nişangâh isabeti doğrular. **F3** sayacı görünür havuz öğeleriyle birlikte en fazla 32 etkin füzeyi sayar. Egzoz ve iz şeritleri ayrı çizilir.
+
+Her maçta ortak ekranda **Sesi aç** düğmesine bas. Genel, Motor ve Efekt düzeyleri ile görüntü tercihleri tarayıcıda saklanır. Bölünmüş görünümde canlı pilotların motorları ortak bir ses oluşturur. Tek kamerada olay sesleri izlenen uçağa uzaklıkla azalır.
 
 [Kırlangıç Mk II](ASSET_LICENSES.md) yaklaşık 11,7 m açıklığa ve 17,72 m uzunluğa sahiptir. Kanatçıklar yatışla, yatay kuyruk yunuslamayla, dümenler son iki fizik adımının yön farkıyla ve flaplar hızla hareket eder. Kanat ve kuyruk bantları pilot rengini taşır. Uzakta tek çizimlik sabit modele ve mevcut ekran göstergelerine geçilir. Ayrıntı eşiği tek kamerada temel mesafenin %60'ı, 2–4 kamerada %43'ü, 5–8 kamerada %32'sidir. Alt sınır 75 metredir.
 

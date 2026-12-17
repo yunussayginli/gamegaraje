@@ -1,5 +1,18 @@
 # Sky Combat M6 ölçümleri
 
+## M6.5 · Uçuş ve çatışma efektleri
+
+17 Aralık 2026 · Başsız Chrome, Yüksek, 1600×900, sessiz, yerel HTTPS kumandalar. [Ölçüm betiği](../tools/profile-sky.js) her oyuncu sayısında bölünmüş ekranda 3,2 saniye çalıştı. İlk iki sütun grubu girdi olmadan, geri sayımdan 700 ms sonra aynı rotada yapılan iki koşuyu karşılaştırır. Her koşuda 2, 4, 6 ve 8 pilot için ayrı maç açılıp lobiye dönüldü.
+
+| Pilot · iç çözünürlük | M6.4 FPS (`916ac74`) | M6.5 FPS | Yük altında FPS | Ort. kare / p95 ms | Ort. GPU ms | Çizim / parçacık |
+|---|---|---|---|---|---|---|
+| 2 · 1600×900 | 69,34 | 67,63 | 64,04 | 15,62 / 20,9 | 10,48 | 100 / 94 |
+| 4 · 1600×900 | 59,22 | 56,23 | 53,11 | 18,83 / 27,8 | 12,47 | 197 / 162 |
+| 6 · 1536×864 | 53,92 | 52,17 | 46,03 | 21,72 / 27,9 | 12,78 | 226 / 208 |
+| 8 · 1440×810 | 52,99 | 53,61 | 43,01 | 23,25 / 27,9 | 12,50 | 279 / 375 |
+
+Son dört sütun ayrı bir yük koşusuna aittir. Geçici test kopyasında tüm uçaklar 2450 m'de, 166 m/sn hızda, 110 m aralıkla aynı yöne yerleştirildi. Her 80 ms'de tam gaz, HIZ, 0,86 yatış, ATEŞ ve karşı tedbir girdisi verildi. İlk 700 ms ve ekran yakalama sonrasında 138–205 kare ölçüldü. Çizim ve parçacık sayıları son gösterge örneğidir. Görülen arazi ve uçaklar değiştiği için FPS farkından yalnız efekt maliyeti çıkarılamaz. Kısa koşularda 6–8 görünümde 60 FPS korunamadı.
+
 ## M6.4 · Atmosfer, bulutlar ve ışık
 
 14 Aralık 2026 · M6.3 (`2aaa67d`) → M6.4. İki ayrı geçici kopyada art arda aynı [ölçüm betiği](../tools/profile-sky.js) çalıştırıldı. Başsız Chrome 158, 1600×900, Yüksek, sessiz. Yerel HTTPS kumandalar sırayla eklendi. İki pilotta ortak kamera görüntüsünden sonra bölünmüş görünüme dönüldü. Her satırda geri sayımın bitiminden 700 ms sonra 3,2 saniye, girdi olmadan 178 kare ölçüldü.

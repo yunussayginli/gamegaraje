@@ -1,5 +1,11 @@
 # 3D entegrasyonu için kararlar ve öneriler
 
+**17 Aralık 2026 · M6.5 efektler ve kamera**
+
+- [Efektler](../public/screen/games/sky-combat/effects.mjs) M5 olaylarını doğrudan alır. Füze teması çizime kadar bekler. Aynı pilot imha edilmişse o yaşam için tek patlama ve tek imha sesi çıkar. Bağlantı, yaşam ve uçuş sıfırlama bilgisi eski izlerin yeni uçağa taşınmasını önler.
+- [Parçacıklar](../public/screen/games/sky-combat/particles.mjs) ve [izler](../public/screen/games/sky-combat/trails.mjs) karede bir kez hazırlanır. 64 halka tamponda en fazla 48'er nokta saklanır. Kameraya yönelme ve uzaklıkla sadeleşme GPU'da yapılır. Isı dalgası yalnız egzozun yüzeyini oynatır. Ek ışık veya ekran kopyası gerekmez.
+- [Takip kamerası](../public/screen/games/sky-combat/chase.mjs) yönü yumuşatır, konumu doğrudan uçağa bağlar. Böylece hız arttığında uçak uzaklaşmaz. Yeniden doğuşta yeni konuma geçer ve takip mesafesini kısaltır. Zemin denetimi sarsıntıdan sonra uygulanır.
+
 **13 Aralık 2026 · M6.4 atmosfer ve aydınlatma**
 
 - [Atmosfer](../public/screen/games/sky-combat/atmosphere.mjs) tek güneş yönü, irtifaya bağlı ufuk ve Rayleigh ile ileri saçılma yaklaşımı kullanır. Arazi, su, bitkiler ve uçakta uzaklık sisi ile bulut gölgesi doğrusal renk uzayında uygulanır.
