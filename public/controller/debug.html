@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>GameGaraje — Sensör Debug</title>
+<link rel="stylesheet" href="/shared/theme.css">
+<style>
+  body { padding: 14px; font-size: 14px; }
+  .wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  h1 { margin: 0; font-size: 26px; }
+  h1 span { color: var(--hazard); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { padding: 10px 14px; border-radius: 8px; border: 2px solid var(--line); background: var(--asphalt-2); color: var(--ink); font-weight: 700; cursor: pointer; }
+  button.primary { background: var(--hazard); color: var(--asphalt); border-color: var(--hazard); }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .card { background: var(--asphalt-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .k { color: var(--muted); font-size: 12px; }
+  .v { font-family: ui-monospace, Consolas, monospace; font-size: 18px; font-weight: 700; margin-top: 4px; }
+  .v.ok { color: var(--ok); }
+  .v.warn { color: var(--hazard); }
+  .v.bad { color: var(--danger); }
+  .bar { height: 14px; background: var(--asphalt-2); border: 1px solid var(--line); border-radius: 7px; position: relative; }
+  .pin { position: absolute; top: -4px; width: 10px; height: 22px; margin-left: -5px; left: 50%; background: var(--hazard); border-radius: 4px; }
+  .muted { color: var(--muted); font-size: 12px; margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="display">Game<span>Garaje</span> Debug</h1>
+  <p class="muted">Gerçek cihazda yön ve gecikme doğrulaması için bu ekranın görüntüsünü paylaşabilirsin.</p>
+  <div class="actions">
+    <button id="startBtn" class="primary" type="button">Sensörü Başlat (iOS izin)</button>
+    <button id="calibBtn" type="button">Ortala</button>
+    <button id="backBtn" type="button">Kumandaya dön</button>
+  </div>
+
+  <div class="bar"><div id="steerPin" class="pin"></div></div>
+
+  <div class="grid">
+    <div class="card"><div class="k">Sensör durumu / Kaynak</div><div id="dAvail" class="v">—</div></div>
+    <div class="card"><div class="k">Örnekleme hızı / RTT</div><div id="dRate" class="v">—</div></div>
+    <div class="card"><div class="k">Ekran açısı / İşaret</div><div id="dAngle" class="v">—</div></div>
+    <div class="card"><div class="k">Düz tutma uyarısı</div><div id="dFlat" class="v">—</div></div>
+    <div class="card"><div class="k">Ham ivme x / y / z</div><div id="dRaw" class="v">—</div></div>
+    <div class="card"><div class="k">Ekran ekseni sx / sy / sz</div><div id="dScreen" class="v">—</div></div>
+    <div class="card"><div class="k">Ham Roll / Pitch (°)</div><div id="dRawDeg" class="v">—</div></div>
+    <div class="card"><div class="k">Filtreli Roll / Pitch (°)</div><div id="dFiltDeg" class="v">—</div></div>
+    <div class="card"><div class="k">Çıktı steer (-1..+1)</div><div id="dSteer" class="v">—</div></div>
+    <div class="card"><div class="k">Çıktı pitchOut (-1..+1)</div><div id="dPitchOut" class="v">—</div></div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="sensors.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const GGS = window.GGSensors;
+  const socket = io({ transports: ['websocket'] });
+  let rtt = null;
+
+  $('startBtn').addEventListener('click', () => { GGS.start(); });
+  $('calibBtn').addEventListener('click', () => { GGS.calibrate(); });
+  $('backBtn').addEventListener('click', () => { location.href = '/controller/'; });
+
+  // Android / masaüstü için izin diyalogu yoksa doğrudan dinlemeye başla
+  if (typeof DeviceMotionEvent === 'undefined' || typeof DeviceMotionEvent.requestPermission !== 'function') {
+    GGSensors.start();
+  }
+
+  setInterval(() => {
+    if (!socket.connected) return;
+    const t0 = performance.now();
+    socket.emit('gg:ping', t0, (sent) => {
+      rtt = Math.max(0, Math.round(performance.now() - sent));
+    });
+  }, 2000);
+
+  function fmt(n) { return Number(n || 0).toFixed(2); }
+
+  function render() {
+    const d = GGS.debug;
+    $('dAvail').textContent = `${GGS.available ? 'AKTİF' : 'BEKLENİYOR'} · ${GGS.settings.source}`;
+    $('dAvail').className = `v ${GGS.available ? 'ok' : 'warn'}`;
+    $('dRate').textContent = `${d.hz} Hz · ${rtt != null ? rtt + ' ms' : '—'}`;
+    $('dAngle').textContent = `${d.screenAngle}° · sign=${GGS.settings.sign || 0}`;
+    $('dFlat').textContent = GGS.flatWarning ? 'EVET (dik tut)' : 'Hayır';
+    $('dFlat').className = `v ${GGS.flatWarning ? 'bad' : 'ok'}`;
+    $('dRaw').textContent = `${fmt(d.ax)} / ${fmt(d.ay)} / ${fmt(d.az)}`;
+    $('dScreen').textContent = `${fmt(d.sx)} / ${fmt(d.sy)} / ${fmt(d.sz)}`;
+    $('dRawDeg').textContent = `${fmt(d.rawRoll)}° / ${fmt(d.rawPitch)}°`;
+    $('dFiltDeg').textContent = `${fmt(d.roll)}° / ${fmt(d.pitch)}°`;
+
+    const steer = GGS.readSteer();
+    const pitchOut = GGS.readPitch();
+    $('dSteer').textContent = steer.toFixed(3);
+    $('dPitchOut').textContent = pitchOut.toFixed(3);
+    $('steerPin').style.left = `${50 + steer * 50}%`;
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
