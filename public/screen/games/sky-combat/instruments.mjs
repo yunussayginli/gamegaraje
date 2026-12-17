@@ -94,6 +94,7 @@ export function instruments(label, p, match) {
   const reticle = part('reticle');
   reticle.innerHTML = `<svg viewBox="-30 -30 60 60" fill="none" stroke="currentColor" stroke-width=".8" aria-hidden="true">
     <circle r="16"/><path d="M-27 0h17M10 0h17M0-25v15"/>
+    <path class="confirm" d="M-10-10l6 6M10-10l-6 6M-10 10l6-6M10 10l-6-6"/>
     <path d="M-16-20h8M8-20h8M-16-10h8M8-10h8M-16 10h8M8 10h8M-16 20h8M8 20h8"/>
   </svg>`;
   const marker = part('marker'), name = part('enemy', marker), lock = part('lock', marker);

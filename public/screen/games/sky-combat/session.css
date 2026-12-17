@@ -85,7 +85,9 @@
 .air-reticle, .air-marker { transform: translate(-50%, -50%); }
 .air-reticle { width: min(16.7cqw, 26.7cqh); color: #b0f5c4; filter: drop-shadow(0 1px 2px #0d363d); }
 .air-reticle svg { width: 100%; display: block; }
-.air-reticle.hit::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; color: #ffdb76; font-size: 1.5em; }
+.air-reticle.hit { color: #ffedac; }
+.air-reticle .confirm { display: none; }
+.air-reticle.hit .confirm { display: block; stroke: #ffca5c; stroke-width: 1.55; }
 .air-marker {
   width: min(11.2cqw, 18cqh); aspect-ratio: 1.05; text-align: center; color: #ffe1df;
   border: max(1px,.11em) solid #ff7778; box-shadow: 0 0 3px #35192670;

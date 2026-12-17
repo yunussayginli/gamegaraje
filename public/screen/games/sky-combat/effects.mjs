@@ -2,51 +2,18 @@ import * as T from 'three';
 import { sockets } from './aircraft.mjs';
 import { plumes } from './plumes.mjs';
 import { sharedAudio } from './audio.mjs';
+import { particles } from './particles.mjs';
+import { trails } from './trails.mjs';
 
-// Tek havuz ve iki çizim grubu. Görsel nesneler oyun durumuna müdahale etmez.
+// Olaylar sabit simülasyon adımından gelir. Havuzlar bütün kameralar için bir kez ilerletilir.
 export function effects(scene, controls, api, points = sockets()) {
   const jets = plumes(scene, points);
-  const origin = new T.Vector3(), angles = new T.Euler(0, 0, 0, 'YXZ');
-  const capacity = 768;
-  let budget = 512;
-  const mesh = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0),
-    new T.MeshBasicMaterial({ toneMapped: false }), capacity + 32);
-  mesh.frustumCulled = false;
-  mesh.count = 0;
-  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-  scene.add(mesh);
-  const clouds = new T.InstancedMesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
-    transparent: true, depthWrite: false,
-    vertexShader: `
-      varying vec2 vUv;
-      varying vec3 tint;
-      varying float opacity;
-      void main() {
-        vUv = uv;
-        tint = instanceColor;
-        vec4 center = modelViewMatrix * instanceMatrix[3];
-        opacity = smoothstep(8., 45., -center.z) * instanceMatrix[2].z;
-        center.xy += position.xy * instanceMatrix[0].x;
-        gl_Position = projectionMatrix * center;
-      }`,
-    fragmentShader: `
-      varying vec2 vUv;
-      varying vec3 tint;
-      varying float opacity;
-      void main() {
-        float r = length(vUv - .5) * 2.;
-        gl_FragColor = vec4(tint, opacity * (1. - smoothstep(.08, 1., r)));
-        #include <colorspace_fragment>
-      }`,
-  }), capacity);
-  clouds.frustumCulled = false;
-  clouds.count = 0;
-  clouds.instanceMatrix.setUsage(T.DynamicDrawUsage);
-  scene.add(clouds);
-  const items = Array.from({ length: capacity }, () => ({ ttl: 0 }));
-  const transform = new T.Object3D(), color = new T.Color();
-  const axis = new T.Vector3(0, 0, 1), delta = new T.Vector3();
-  let cursor = 0, nextTrail = 0;
+  const pool = particles(scene), lines = trails(scene);
+  const { emit } = pool;
+  const origin = new T.Vector3(), delta = new T.Vector3(), angles = new T.Euler(0, 0, 0, 'YXZ');
+  const destroyed = new WeakMap(), roster = new Set();
+  const impacts = new Map();
+  let nextTrail = 0, closed = false, burstLimit = 12;
   const audio = sharedAudio(controls);
   let calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (controls) {
@@ -62,15 +29,49 @@ export function effects(scene, controls, api, points = sockets()) {
     controls.prepend(motion);
   }
 
-  function emit(a, tint, size, ttl, vx = 0, vy = 0, vz = 0, length = 0, delay = 0, debris = false) {
-    const item = items[cursor++ % budget];
-    item.delay = delay;
-    item.debris = debris;
-    item.x = a.x; item.y = a.y; item.z = a.z;
-    item.tint = tint; item.size = size; item.ttl = item.total = ttl;
-    item.vx = vx; item.vy = vy; item.vz = vz; item.length = length;
+  function sync(pilots) {
+    if (!pilots.length) return clear();
+    for (const p of roster) {
+      if (p.connected && pilots.includes(p)) continue;
+      impacts.delete(p);
+      lines.clear(p);
+      pool.clear(p);
+      roster.delete(p);
+    }
+    for (const p of pilots) if (p.connected) roster.add(p);
   }
+
+  function burst(p, a, large) {
+    const radius = large ? 11 : 4.5;
+    const count = Math.min(burstLimit, large ? (calm ? 5 : 12) : (calm ? 2 : 5));
+    emit(p, a, 0xffefbe, radius*(calm ? .95 : 1.9), .14, 'flash');
+    for (let i = 0; i < count; i++) {
+      const angle = i * 2.4;
+      const dx = Math.cos(angle), dz = Math.sin(angle);
+      const v = radius*(.56 + Math.random()*1.17);
+      emit(p, a, 0xff8521, radius*(.61 + Math.random()*.5), large ? .84 : .38, 'fire',
+        dx*v, Math.random()*v, dz*v, i*.013);
+      emit(p, a, 0x474750, radius*1.18, large ? 2.35 : 1.18, 'smoke',
+        dx*v*.56, v*.84, dz*v*.56, .2+i*.028);
+      emit(p, a, 0xffb046, .17, .6, 'spark', dx*v*4, v*2, dz*v*4, 0, 3.5);
+      if (large && !calm && i%2 === 0) {
+        emit(p, a, 0x413d39, .66, 1.23, 'debris', dx*v*2, v, dz*v*2, .045, 1.9);
+      }
+    }
+  }
+
   function event(kind, p, q) {
+    if (closed || p.connected === false) return;
+    // Füze teması hasardan önce bildirilir. Aynı adımda imha varsa tek patlama göster.
+    if (kind === 'impact') {
+      impacts.set(p, p.life);
+      return;
+    }
+    if (kind === 'destroy') {
+      impacts.delete(p);
+      if (destroyed.has(p) && destroyed.get(p) === p.life) return;
+      destroyed.set(p, p.life);
+    }
     let a = p.flight?.state || p;
     const mount = kind === 'fire' ? points.Flash : kind === 'launch' ? points.Launch : kind === 'flare' ? points.Flare : null;
     if (mount && p.flight) {
@@ -81,102 +82,86 @@ export function effects(scene, controls, api, points = sockets()) {
     if (kind === 'hit') {
       if (api && !q.haptic) {
         api.sendTo(q.id, 'vibrate', { ms: 45 });
-        q.haptic = 0.25;
+        q.haptic = .25;
       }
-      emit(q.flight.state, 0xffe58f, 7, 0.13);
+      if (q.hp === 0) return;
+      const b = q.flight.state;
+      emit(q, b, 0xffe58f, 5, .13, 'flash');
+      for (let i = 0; i < (calm ? 2 : 6); i++) {
+        emit(q, b, 0xffcd70, .13, .29, 'spark', Math.sin(i)*37, 8+i*4, Math.cos(i)*37, 0, 2.4);
+      }
     } else if (kind === 'fire') {
       const b = q?.flight.state;
-      if (b) delta.set(b.x - a.x, b.y - a.y, b.z - a.z);
-      else delta.set(-Math.sin(angles.y) * Math.cos(angles.x), Math.sin(angles.x),
-        -Math.cos(angles.y) * Math.cos(angles.x)).multiplyScalar(600);
+      if (b) delta.set(b.x-a.x,b.y-a.y,b.z-a.z);
+      else delta.set(0,0,-1).applyEuler(angles).multiplyScalar(600);
       const length = delta.length();
       delta.normalize();
-      emit(a, 0xffad38, 0.35, 0.085, delta.x, delta.y, delta.z, length);
-      emit(a, 0xfff6d6, 0.16, 0.065, delta.x, delta.y, delta.z, length);
-      emit(a, 0xffef99, 2, 0.09);
-    } else if (kind === 'puff') emit(a, 0xb8c7cb, 6, 0.35);
-    else if (kind !== 'lock') {
-      const burst = kind === 'destroy', flare = kind === 'flare';
-      if (burst || kind === 'impact') {
-        emit(a, 0xfff8ca, calm ? 7 : 14, .16);
-        for (let i = 0; i < (calm ? 4 : burst ? 16 : 8); i++) {
-          emit(a, 0x373a42, burst ? 11 : 6, 1.65, (Math.random()-.5)*18, 9 + Math.random()*9,
-            (Math.random()-.5)*18, 0, .16 + Math.random()*.34);
-          if (burst) emit(a, 0x533c33, 1, 1.3, (Math.random()-.5)*55, Math.random()*30,
-            (Math.random()-.5)*55, 0, .04, true);
+      emit(p, a, 0xffcf65, .31, .105, 'tracer', delta.x, delta.y, delta.z, 0, length);
+      emit(p, a, 0xfff7ce, calm ? 1.5 : 3.6, .072, 'flash');
+    } else if (kind === 'launch') {
+      emit(p, a, 0xffdab1, 3.4, .16, 'flash');
+      emit(p, a, 0xdce3e6, 2.9, .56, 'smoke', 0, 1);
+    } else if (kind === 'flare') {
+      for (let i = 0; i < (calm ? 4 : 10); i++) {
+        delta.set((i%2 ? 1 : -1)*(18+i*2), (i-5)*4, 9+i).applyEuler(angles);
+        emit(p, a, 0xffcb76, 2, .96, 'flash', delta.x, delta.y, delta.z, i*.013);
+        emit(p, a, 0xfff8d7, .21, .78, 'spark', delta.x, delta.y, delta.z, i*.013, 3);
+        emit(p, a, 0xd8d2bc, 1.62, 1.25, 'smoke', delta.x*.73, delta.y*.68, delta.z*.66, i*.013);
+      }
+    } else if (kind === 'puff') {
+      emit(p.owner, a, 0xb8c7cb, 5, .64, 'smoke', 0, 5);
+    } else if (kind === 'destroy') burst(p, a, true);
+  }
+
+  function clear() {
+    lines.clear();
+    pool.clear();
+    jets([], [], 0, true);
+    roster.clear();
+    impacts.clear();
+    nextTrail = 0;
+  }
+
+  function draw(match, dt, now, fleet) {
+    if (closed) return;
+    if (match.results || match.phase === 'ended') return clear();
+    if (impacts.size) {
+      for (const [p, life] of impacts) {
+        if (p.connected && p.life === life && p.hp > 0) {
+          audio.event('impact', p);
+          burst(p, p.flight.state, false);
         }
       }
-      const count = (burst ? 36 : flare ? 16 : 8) * (calm ? 0.5 : 1);
-      const scatter = (n) => (Math.random() - 0.5) * n;
-      for (let i = 0; i < count; i++) {
-        emit(a, i % 3 === 0 ? 0xffedaa : flare ? 0xffac56 : 0xff652b,
-          burst ? 9 : flare ? 2.5 : 4, burst || flare ? 0.9 : 0.3,
-          scatter(75), scatter(50), scatter(75), 0, burst ? Math.random()*.24 : 0);
-      }
+      impacts.clear();
     }
-  }
-  function place(a, tint, size, length = 0) {
-    transform.position.set(a.x, a.y, a.z);
-    transform.scale.setScalar(size);
-    transform.quaternion.identity();
-    if (length) {
-      delta.set(a.vx, a.vy, a.vz);
-      transform.position.addScaledVector(delta, length / 2);
-      transform.quaternion.setFromUnitVectors(axis, delta);
-      transform.scale.z = length / 2;
-    }
-    transform.updateMatrix();
-    mesh.setMatrixAt(mesh.count, transform.matrix);
-    mesh.setColorAt(mesh.count++, color.setHex(tint));
-  }
-  function draw(match, dt, now, fleet) {
-    mesh.count = clouds.count = 0;
     const trail = now >= nextTrail;
-    if (trail) nextTrail = now + (calm ? 0.12 : 0.045);
-    jets(match.pilots, fleet, now, calm, trail, emit);
-    for (const s of match.shots) {
+    if (trail) nextTrail = now + (calm ? .11 : .047);
+    jets(match.pilots, fleet, now, calm, trail, emit, lines, match.r.health);
+    for (let i = 0; i < match.shots.length; i++) {
+      const s = match.shots[i];
       if (!s.active) continue;
-      place(s, 0xffaa46, 2.5);
+      lines.sample(32+i, s.owner, s, now, 1.65, calm ? .34 : .78, 1.24, s.ttl);
       if (trail) {
-        emit(s, 0xffde93, 5, .16);
-        emit(s, 0xe4e9e9, 3.2, .95, 0, 2);
+        emit(s.owner, s, 0xffbb69, 3.7, .12, 'flash');
+        emit(s.owner, s, 0xe4e9e9, 1.57, .78, 'smoke', 0, 1.5);
       }
     }
     for (const p of match.pilots) {
-      if (!p.connected || !p.hp) continue;
-      p.haptic = Math.max(0, (p.haptic || 0) - dt);
-      if (trail && p.hp <= match.r.health * 0.3) emit(p.flight.state, 0x373a42, 3, 1.1, 0, 7);
+      if (p.connected) p.haptic = Math.max(0, (p.haptic || 0) - dt);
     }
-    for (let i = 0; i < budget; i++) {
-      const a = items[i];
-      if (a.ttl <= 0) continue;
-      if (a.delay > 0) { a.delay -= dt; continue; }
-      const fraction = a.ttl / a.total;
-      if (a.debris) {
-        place(a, a.tint, a.size * fraction);
-        a.vy -= 49 * dt;
-      } else if (a.length) place(a, a.tint, a.size * fraction, a.length);
-      else {
-        const smoke = a.tint === 0x373a42 || a.tint === 0xe4e9e9;
-        const vapor = a.tint === 0xb6d2e7 || a.tint === 0xc9e6fc;
-        const size = a.size * (smoke || vapor ? 2 - fraction : 0.4 + fraction);
-        transform.matrix.makeScale(size, size, fraction * (vapor ? .28 : smoke ? .55 : 1));
-        transform.matrix.setPosition(a.x, a.y, a.z);
-        clouds.setMatrixAt(clouds.count, transform.matrix);
-        clouds.setColorAt(clouds.count++, color.setHex(a.tint));
-      }
-      if (!a.length) { a.x += a.vx * dt; a.y += a.vy * dt; a.z += a.vz * dt; }
-      a.ttl -= dt;
-    }
-    if (mesh.count) mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
-    mesh.visible = !!mesh.count;
-    if (clouds.count) clouds.instanceMatrix.needsUpdate = clouds.instanceColor.needsUpdate = true;
-    clouds.visible = !!clouds.count;
+    lines.draw(now);
+    pool.draw(dt, match.shots);
+  }
+  function dispose() {
+    if (closed) return;
+    closed = true;
+    clear();
+    audio.dispose();
   }
   function limit(count) {
-    budget = Math.min(count, capacity);
-    for (let i = budget; i < capacity; i++) items[i].ttl = 0;
+    pool.limit(count);
+    burstLimit = Math.min(12, Math.max(2, Math.floor(count / 38)));
   }
-  return { event, draw, limit, get count() { return mesh.count + clouds.count; },
-    get calm() { return calm; }, audio, dispose: audio.dispose };
+  return { event, draw, sync, limit, get count() { return pool.count; },
+    get calm() { return calm; }, audio, dispose };
 }

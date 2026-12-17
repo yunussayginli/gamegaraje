@@ -100,11 +100,19 @@ export function aircraft(model) {
   plane.addLevel(near, 0);
   plane.addLevel(far, 180, .12);
   const paint = near.getObjectByName('Pilot').material;
-  let thrust = .3;
+  let thrust = .3, resets;
   function animate(flight, dt, time) {
     const ease = 1 - Math.exp(-dt * 9);
-    thrust += ((flight.boost ? 1 : flight.throttle * .68) - thrust) * ease;
-    if (exhaust) exhaust.emissiveIntensity = .32 + thrust * 2 + thrust ** 4 * (4 + Math.sin(time * 71));
+    const gas = flight.throttle * .68;
+    if (flight.resets !== resets) thrust = gas;
+    resets = flight.resets;
+    const burning = flight.boost || flight.boostPulse > 0;
+    thrust += ((burning ? 1 : gas) - thrust) * ease;
+    if (exhaust) {
+      const boost = T.MathUtils.smoothstep(thrust, .68, .96);
+      exhaust.emissiveIntensity = .24 + thrust * 2.4 + boost * (2.55 + .28 * Math.sin(time * 37));
+      exhaust.emissive.setRGB(1 - .79*boost, .23 + .21*boost, .045 + .95*boost);
+    }
     // Ayrı sapma ekseni yok. Son iki fizik örneği dönüş yönünü verir.
     const turn = T.MathUtils.clamp((flight.previous.yaw - flight.state.yaw) / step, -1, 1);
     for (const h of hinges) {
