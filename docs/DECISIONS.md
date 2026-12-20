@@ -1,5 +1,11 @@
 # 3D entegrasyonu için kararlar ve öneriler
 
+**20 Aralık 2026 · M6.7 grafik profilleri**
+
+- [GPU ölçümlerinde](M6_PERFORMANCE.md) arazi ve MSAA öne çıktı. [Arazi](../public/screen/games/sky-combat/terrain.mjs) ortak köşe tamponunda iki indeks aralığı kullanır. Uzak karoların içi seyreltilir, sınırın her köşesi korunur. Her pilotun altı ve yatayda 150 m yakınındaki karolar tüm görünümlerde tam ayrıntıda kalır. Çarpışma daima özgün yüzeyi kullanır.
+- Sahne dönüşümleri kare başına bir kez güncellenir. Görünürlük, uzaklık ve sis kameraya göre hesaplanır. [Kenar filtresi](../public/screen/engine/edges.mjs) MSAA'nın yerini aldı. ACES ve sRGB sonrasında tek kare kopyasını kullanır. Örnekleme komşu bölmeye geçmez. Profil düşürüldüğünde veya tuval boyutu değiştiğinde gereksiz doku bırakılır.
+- Otomatik profil geçişi yok. Saniyedeki kare sayısı ve 28,6 ms'yi aşan kare oranı birlikte değerlendirilir. Kısa takılmaların öneriyi sürekli değiştirmemesi için iki ölçümün uyuşması beklenir.
+
 **17 Aralık 2026 · M6.6 ortak ekran sesi**
 
 - [Ses yönetimi](../public/screen/games/sky-combat/audio.mjs) her karede M5 olaylarını tür başına en yakın kaynakta birleştirir. Motor parametreleri en fazla 20 Hz'de güncellenir. Gaz ve hız ortalaması ile art yakıcı ve hasarlı uçak oranları aynı miksi besler. Kamera veya pilot başına ses bağlamı açılmaz.

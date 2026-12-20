@@ -39,6 +39,8 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
     const factor = views.length > 4 ? .32 : views.length > 1 ? .43 : .6;
     const distance = Math.max(75, presets[level].lod * factor);
     for (const item of fleet) item.plane.levels[1].distance = distance;
+    const profile = presets[level], budget = views.length > 4 ? .75 : 1;
+    fx.limit(Math.round(profile.particles * budget), Math.round(profile.trail * budget));
   }
   const maps = model.getObjectByName('Body').geometry.attributes.uv ? coat(model) : [];
   for (let i = 0; i < 8; i++) {
@@ -80,7 +82,6 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
     });
     valley.setViews(views.length);
     setDetail();
-    fx.limit(Math.round(presets[level].particles * (views.length > 4 ? .75 : 1)));
     nextReadout = nextPhone = 0;
   }
 
@@ -91,10 +92,10 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
     valley.quality(index, profile);
     setDetail();
     for (const tex of maps) {
+      if (tex.anisotropy === profile.anisotropy) continue;
       tex.anisotropy = profile.anisotropy;
       tex.needsUpdate = true;
     }
-    fx.limit(Math.round(profile.particles * (views.length > 4 ? .75 : 1)));
     overlay.classList.toggle('vignette', level >= 2);
   }
 
@@ -112,6 +113,9 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
         pilot.expires = 0;
       }
     }
+    // HTML göstergelerini güncellemeden önce düzen boyutlarını oku.
+    const canvas = renderer.domElement;
+    const screenAspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     const alpha = clock.advance(delta, update);
     if (clock.time >= nextPhone) {
       if (match.phase !== 'solo' && api) updatePhones(match, api);
@@ -139,8 +143,7 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
     fx.draw(match, delta, clock.time, fleet);
     fx.audio.update(match, clock.time, views.length === 1 ? pilots[0] : null);
     anchor.copy(fleet[pilots[0].slot].plane.position);
-    valley.update(clock.time, anchor);
-    const screenAspect = renderer.domElement.clientWidth / renderer.domElement.clientHeight;
+    valley.update(clock.time, anchor, pilots);
     for (const view of views) {
       view.chase.update(view.pilot, fleet[view.pilot.slot].plane, screenAspect * view.width / view.height,
         delta, clock.time, fx.calm, valley.clearCamera);

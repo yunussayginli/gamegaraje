@@ -44,7 +44,7 @@ GameGaraje üzerinden aynı odada **1–8 oyuncunun** telefonlarını kumanda, b
 
 ## M6 görüntü ve ses
 
-Ortak ekrandaki **☰ → Görüntü** açılır listesinden seç. Varsayılan **Yüksek**. [Profil değerleri](../public/screen/games/sky-combat/quality.mjs) oyun sırasında uygulanır. MSAA, WebGL bağlamı açılırken ayarlandığı için Düşük ile diğerleri arasındaki kenar yumuşatma değişikliği sonraki maçta geçerli olur.
+Ortak ekrandaki **☰ → Görüntü** açılır listesinden seç. Varsayılan **Yüksek**. [Profil](../public/screen/games/sky-combat/quality.mjs) kenar yumuşatma dahil oyun sırasında uygulanır ve tarayıcıda saklanır.
 
 | Profil | Ölçek / azami piksel oranı | Gölge haritası / yarı genişlik | Ağaç yoğunluğu / menzil | Uçak temel mesafesi | Parçacık sınırı |
 |---|---|---|---|---|---|
@@ -53,9 +53,18 @@ Ortak ekrandaki **☰ → Görüntü** açılır listesinden seç. Varsayılan *
 | Yüksek | %100 / 1,5 | 1024² / 85 m | %100 / 4900 m | 380 m | 512 |
 | Ultra | %120 / 2 | 2048² / 115 m | %100 / 6300 m | 560 m | 768 |
 
-Üç, beş ve yedi görünümden itibaren 1080p tabanlı çözünürlük tavanı sırasıyla %90, %80 ve %75 olur. Beş veya daha fazla görünümde parçacık bütçesi %25 azalır. Menü beş saniyelik FPS ölçümünden sonra bir profil önerir. **F3** ile [ölçümleri](M6_PERFORMANCE.md) izle.
+Üç, beş ve yedi görünümden itibaren 1080p tabanlı çözünürlük tavanı sırasıyla %90, %80 ve %75 olur. Beş veya daha fazla görünümde parçacık ve iz bütçeleri yaklaşık %25 azalır. Menü FPS ve yavaş kare oranını izler. İki ardışık beş saniyelik ölçüm aynı yöndeyse öneri değişir. Profil değişikliği kullanıcıya aittir. **F3** ile [ölçümleri](M6_PERFORMANCE.md) izle.
 
-Bulut hacmi 3090–4114 m arasındadır. Düşükten Ultra'ya ışın başına en fazla 3, 5, 9 ve 16 örnek alınır. 3–4 görünümde üst sınır 7, 5–8 görünümde 5'tir. Rüzgâr ve ışık tüm kameralarda ortaktır. Yakın gölge haritası ilk pilotu izler. Orta profilde iki karede bir, Yüksek ve Ultra'da kare başına bir kez yenilenir.
+Bulut hacmi 3090–4114 m arasındadır. Düşükten Ultra'ya ışın başına en fazla 3, 5, 9 ve 16 örnek alınır. 3–4 görünümde üst sınır 7, 5–8 görünümde 5'tir. Rüzgâr ve ışık tüm kameralarda ortaktır. İlk pilotu izleyen yakın gölge haritası Orta'da üç karede bir, Yüksek'te iki karede bir, Ultra'da her karede yenilenir.
+
+| Profil | Uzak arazi eşiği | İz başına nokta | Uçak anizotropisi | Su yansıması | Kenar filtresi |
+|---|---|---|---|---|---|
+| Düşük | 1800 m | 14 | 1× | Sabit gök rengi | Kapalı |
+| Orta | 2600 m | 22 | 2× | Ufuk | %60 |
+| Yüksek | 3600 m | 34 | 4× | Ufuk ve ince dalga | %78 |
+| Ultra | 5400 m | 48 | 8× | İnce dalga ve bulut | %85 |
+
+Yüksek ve Ultra'da görünüm kenarları hafifçe karartılır. Kaya dokularında anizotropi en fazla 2× olur. Cihazın desteklediği üst sınır geçerlidir.
 
 **Efektler · Az** görüş açısını 59°'de tutar, kamera sarsıntısını ve ufuk yatışını kapatır. İzler, alevler ve patlamalar hafifler. Tercih yoksa sistemin azaltılmış hareket ayarı kullanılır. **V** ilk pilotun takip kamerası ile bölünmüş ekran arasında geçiş yapar. Kokpit görünümü yoktur.
 

@@ -24,7 +24,7 @@ export function openPreview(session, graphics) {
   stats.className = 'sky-metrics';
   stats.hidden = true;
   host.append(overlay, menu, stats);
-  const engine = graphics.open(host, { antialias: savedQuality() > 0 });
+  const engine = graphics.open(host, { antialias: false });
   session.panel.prepend(host);
   let scene, frame, last, closed = false, split = true;
   let elapsed = 0, frames = 0;

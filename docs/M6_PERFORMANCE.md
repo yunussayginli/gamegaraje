@@ -1,5 +1,47 @@
 # Sky Combat M6 ölçümleri
 
+## M6.7 · Grafik profilleri ve bölünmüş ekran
+
+20 Aralık 2026 · M6.6 (`0b0c204`) → M6.7. Başsız Chrome 159.0.8154.60, Intel UHD Graphics 0x9A60, ANGLE D3D11, ekran 1920×1080, piksel oranı 1. [128 satırlık ölçüm](M6_7_MATRIX.csv) her koşul için FPS, ortalama ve p50/p95/p99 kare süresi, CPU, GPU, çizim, üçgen, parçacık, geometri, doku, JS belleği ve yükleme süresini verir.
+
+**Öneri** Bu makinede 60 FPS için Orta ile başla. 16 sahnenin ortalamaları 68,5–103,4 FPS aralığında. Yüksek 6 pilotta iyi sonuç verdi. 2 pilot tam 1080p'de, 4 ve 8 pilot ise özellikle ormanda 60'ın altına indi. Ultra daha hızlı GPU gerektiriyor. Düşük, akıcılığa öncelik veren ekranlar için. Tek koşu ortalamaları sabit kare hızını garanti etmez.
+
+| Pilot | Profil | İç çözünürlük | Uçuş FPS | Orman FPS | Bulut FPS | Çatışma FPS |
+|---|---|---|---|---|---|---|
+| 2 | Düşük | 1306×734 | 99,3 → 109,1 | 96,6 → 104,8 | 112,8 → 129,6 | 100,9 → 127,4 |
+| 2 | Orta | 1594×896 | 61,8 → 84,3 | 59,9 → 68,5 | 76,3 → 84,8 | 64,7 → 82,7 |
+| 2 | Yüksek | 1920×1080 | 46,9 → 47,5 | 44,6 → 53,1 | 55,3 → 59,3 | 47,6 → 58,8 |
+| 2 | Ultra | 2304×1296 | 33,9 → 40,8 | 32,0 → 39,9 | 37,5 → 43,7 | 35,3 → 43,6 |
+| 4 | Düşük | 1175×661 | 99,0 → 119,2 | 90,6 → 111,3 | 111,3 → 144,1 | 97,3 → 116,4 |
+| 4 | Orta | 1434×807 | 54,9 → 78,8 | 53,3 → 76,6 | 69,3 → 100,7 | 58,6 → 85,2 |
+| 4 | Yüksek | 1728×972 | 48,1 → 61,5 | 35,8 → 58,3 | 45,6 → 76,5 | 40,3 → 64,4 |
+| 4 | Ultra | 2074×1166 | 34,8 → 36,9 | 35,4 → 38,5 | 42,8 → 50,3 | 35,5 → 41,4 |
+| 6 | Düşük | 1044×588 | 99,9 → 106,2 | 90,2 → 103,4 | 116,2 → 133,0 | 97,3 → 112,8 |
+| 6 | Orta | 1275×717 | 59,6 → 81,2 | 53,0 → 76,5 | 73,5 → 103,4 | 57,1 → 88,9 |
+| 6 | Yüksek | 1536×864 | 48,2 → 66,3 | 45,3 → 64,3 | 58,4 → 77,8 | 46,3 → 71,5 |
+| 6 | Ultra | 1843×1037 | 38,0 → 45,1 | 34,0 → 46,1 | 46,5 → 60,5 | 37,9 → 52,7 |
+| 8 | Düşük | 979×551 | 95,3 → 115,4 | 86,7 → 100,6 | 102,4 → 126,3 | 79,2 → 94,3 |
+| 8 | Orta | 1195×672 | 51,2 → 75,6 | 53,0 → 69,6 | 65,5 → 98,5 | 54,9 → 75,0 |
+| 8 | Yüksek | 1440×810 | 48,3 → 61,2 | 44,2 → 59,8 | 53,9 → 78,3 | 43,0 → 63,4 |
+| 8 | Ultra | 1728×972 | 39,3 → 46,0 | 33,8 → 43,5 | 47,4 → 59,2 | 38,9 → 42,5 |
+
+### Yöntem ve maliyet
+
+- `npm start` ile açılan görünür ekran lobisinde [ölçüm betiğini](../tools/profile-sky-matrix.js) Chrome DevTools → Sources → Snippets içinde çalıştır. İki sürümde de aynı betiği ve pencereyi kullan. Varsayılan hareket ayarıyla gerçek sahne, göstergeler ve varlıklar çalışır. Pilot girdileri yereldir. Ağ, kumandalar ve ses matrise dahil değildir.
+- Her pilot sayısı ve profil için yeni bağlam açılır. Varlık süresi yerel model ve kaya dokularını, ilk kare süresi bunlarla birlikte sahne kurulumunu ve ilk GPU geri okumasını içerir. Bu iki değer dört sahnede tekrarlanır. 16 açılışın ortancası 637 → 594 ms. Tarayıcı önbelleği ve ilk derleme süreyi etkiler.
+- Her sahnede 18 ısınma, 90 ölçüm karesi. Görüntü başına 1/60 sn sabit adım aynı rotaları karşılaştırır. Normal doğuş, en yoğun çam bölgesine 790 m'den yaklaşma, 2310 m'de bulutlara tırmanış ve 2390 m'de toplu ateş, karşı tedbir, HIZ ve hasar dumanı sırasıyla çalışır. Çatışma bir efekt yükü testidir. Parçacık dağılımı rastlantısaldır.
+- CPU sütunu girdi ve sahne çağrısının duvar süresidir. GPU sütunu WebGL zamanlayıcısının 90 örnek ortalamasıdır. İkisi örtüşebilir. Kare aralığı tarayıcı zamanlamasını da kapsar. Çizim ve üçgenler tüm görünümlerin kare başına toplamının ortalamasıdır. p99 kısa örneklemde en uzun kareye karşılık gelir.
+
+Yüksek profilde 16 satırın eşit ağırlıklı ortalaması 47,0 → 63,9 FPS, p95 kare süresi 29,8 → 21,2 ms, CPU 1,92 → 1,54 ms ve GPU 15,36 → 10,93 ms oldu. Çizim sayısı 208 → 202, üçgen sayısı 923.977 → 677.246. Ultra'da filtre yüzünden ortalama çizim sayısı 236 → 241 oldu.
+
+Dört pilotlu Yüksek profilde 38 karelik ayrı tanı koşularında orman görüntüsü 18,97 ms GPU kullandı. Tek tek devre dışı bırakıldığında arazi 11,25, MSAA 14,10, çamlar 17,02, gölge 18,85 ms verdi. Bulut sahnesinde hacim örneklerini kapatmak 15,42 → 11,38 ms getirdi. Saydam efektleri kapatmanın tutarlı kazancı görülmedi. Yeni kenar filtresi dört pilotlu normal uçuşta 46 karelik denemede 11,95 → 14,30 ms tuttu. Sonuçlar görünür piksellere bağlıdır ve toplanamaz. Ayrı iki pilotlu maçta ses kapalı ve açık 3,2 sn ölçümleri 48,1 ve 51,5 FPS verdi. Ses iş parçacığı ayrı ölçülmedi.
+
+### Kaynaklar ve doğrulama
+
+- Paylaşılan kenar dokusu 1080p RGBA8'de yaklaşık 7,9 MiB ekler. Düşükte serbest bırakılır. Matris boyunca çizicinin en yüksek doku sayısı 17 → 18, geometri sayısı 56 → 57. JS yığın anlık tepe değeri 132 → 181 MiB. Bu sayaçlar toplam GPU belleğini vermez.
+- Beş sesli maçta her seferinde dört kayıt birer kez yüklendi. Lobiye dönüşte WebGL ve ses bağlamları kapandı. Eski çizici sayaçları 0 geometri, 1 dokuda kaldı. Ayrı 14 açılışta kamera değiştirip lobiye döndükten ve çöp topladıktan sonra 237 DOM düğümü ve 26 dinleyici sabitti. JS yığını ilk turda 5,69 MiB, son üç turda 6,75–6,79 MiB. Tek başına uzun süreli sızıntıyı dışlamaz.
+- [Piksel denetimi](../tools/check-sky-views.js) aynı lobide 641×359 alanda 1–8 görünüm, dört profil ve Düşük'e dönüşle 40 düzeni doğruladı. İki tarayıcı kumandasıyla füze ve karşı tedbir, V geçişi, ayar kalıcılığı ve iki tam profil çevrimi sınandı. Fiziksel telefon, TV, farklı GPU ve uzun maç ölçülmedi.
+
 ## M6.6 · Ses çıkışı
 
 17 Aralık 2026 · Başsız Chrome 159, yerel ekran ve HTTPS kumandalar. Geçici test kopyasında ortak sıkıştırıcı çıkışından 48 kHz tek kanallı PCM kaydedildi. Aşağıdaki değerler tam ölçeğe göre mutlak örnek tepesidir. İki kayıtta da kırpılma saptanmadı.

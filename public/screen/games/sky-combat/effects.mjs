@@ -158,8 +158,9 @@ export function effects(scene, controls, api, points = sockets(), assets) {
     clear();
     audio.dispose();
   }
-  function limit(count) {
+  function limit(count, points = 48) {
     pool.limit(count);
+    lines.limit(points);
     burstLimit = Math.min(12, Math.max(2, Math.floor(count / 38)));
   }
   return { event, draw, sync, limit, get count() { return pool.count; },

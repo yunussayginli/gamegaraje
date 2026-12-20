@@ -2,11 +2,16 @@
 
 **13 Aralık 2026 · [Sky Combat M6](SKY_COMBAT.md) uygulandı.** 1–8 pilot, önceki uçuş ve maç kuralları, telefon düzeni ve SVG referanslı göstergeler korundu. M7 başlatılmadı.
 
-## 17 Aralık 2026 · M6.6 devam noktası
+## 20 Aralık 2026 · M6.7 devam noktası
+
+- Grafik profilleri ve bölünmüş ekran optimizasyonu tamamlandı. [Çizici](../public/screen/engine/webgl.mjs) sahne dönüşümlerini karede bir kez günceller. `edges.mjs` bölge sınırlarını korur. [Oyun dizininde](../public/screen/games/sky-combat/) `terrain.mjs`, `valley.mjs`, `trails.mjs` ve `effects.mjs` ayrıntı bütçelerini, `scene.mjs`, `preview.mjs` ve `quality.mjs` canlı geçişleri ve öneriyi yönetir. [Kararlar](DECISIONS.md) ve [profil tablosu](SKY_COMBAT.md) güncel.
+- `npm test` 18 dosyada geçti. [Profil testi](../tests/sky-quality.test.js) karo kenarlarını, iz sınırlarını ve dört profilde aynı uçuş, isabet ve yeniden doğuş sonucunu doğrular. Chrome'da 40 piksel denetimi, beş sesli maç ve 14 ayrı bellek çevrimi geçti. [64 karşılaştırmada](M6_PERFORMANCE.md) Yüksek profil ortalaması 47,0 → 63,9 FPS. Tam 1080p ve yoğun ormanlarda 60 FPS korunamadı. Fiziksel TV, telefon ve uzun maç açık.
+- Sıradaki M6.8 görsel doğrulama, performans ve regresyon. Bu turda başlanmadı. `docs/M6_7_MATRIX.csv`, `tools/profile-sky-matrix.js`, `tools/check-sky-views.js`, `tools/profile-sky.js` ve `tests/sky-*.test.js` ile devam et.
+
+## M6.6 · Ortak ekran sesi
 
 - Ortak ekran sesi tamamlandı. [Oyun dizininde](../public/screen/games/sky-combat/) `audio.mjs` olayları, sessiz tercihini ve maç ömrünü, `mixer.mjs` motor, rüzgâr, çatışma ve uyarı katmanlarını yönetir. `scene.mjs` ve `effects.mjs` varlık önbelleğini iletir. `server.js` izin listesine [dört CC0 kayıt](ASSET_LICENSES.md#m66-ses) eklendi. [Miks kararları](DECISIONS.md) ve [kullanım](SKY_COMBAT.md#ortak-ekran-sesi) güncel. Telefon ve oyun kuralları değişmedi.
 - `npm test` 17 dosyada geçti. [Ses testi](../tests/sky-audio.test.js) olay birleştirme, öncelik, sonuç, perde ve tampon ömrünü denetler. Chrome'da kullanıcı etkileşimi, düzeyler, sessiz mod, duraklatma, yeniden doğuş, bozuk kayıt yedeği ve beş kez açma-kapama doğrulandı. [İki ve sekiz pilotlu miksler](M6_PERFORMANCE.md) kaydedilip dinlendi. Fiziksel TV, Safari ve uzun maç sınanmadı.
-- Sıradaki M6.7 grafik profilleri, bölünmüş ekran optimizasyonu ve varlık yönetimi. Bu turda başlanmadı. `quality.mjs`, `scene.mjs`, `preview.mjs`, `public/screen/engine/` altındaki `assets.mjs` ve `webgl.mjs`, `tools/profile-sky.js` ve M6.5 ölçümleriyle devam et.
 
 ## M6.5 · Uçuş ve çatışma efektleri
 

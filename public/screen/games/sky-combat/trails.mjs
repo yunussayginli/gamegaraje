@@ -49,6 +49,11 @@ export function trails(scene) {
     nodes: Array.from({ length: capacity }, () => new T.Vector3()),
   }));
 
+  let points = capacity;
+  function limit(value) {
+    points = Math.max(4, Math.min(capacity, Math.floor(value)));
+    for (const line of tracks) line.count = Math.min(line.count, points);
+  }
   function reset(line) {
     line.owner = null;
     line.count = 0;
@@ -70,9 +75,9 @@ export function trails(scene) {
     line.reset = owner.flight.resets;
     line.ttl = ttl;
     // Güncel uç her karede hareket eder. Eski örnekler sınırlı hızda halkaya alınır.
-    if (!line.count || now - line.stamp >= duration / (capacity - 2)) {
+    if (!line.count || now - line.stamp >= duration / (points - 2)) {
       line.head = (line.head + 1) % capacity;
-      line.count = Math.min(line.count + 1, capacity);
+      line.count = Math.min(line.count + 1, points);
       line.stamp = now;
     }
     const node = line.nodes[line.head];
@@ -121,5 +126,5 @@ export function trails(scene) {
       mesh.instanceMatrix.needsUpdate = true;
     }
   }
-  return { sample, draw, clear };
+  return { sample, draw, clear, limit };
 }
