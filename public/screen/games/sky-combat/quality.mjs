@@ -1,8 +1,12 @@
 export const presets = [
-  { name: 'Düşük', scale: .68, dpr: 1, shadow: 0, extent: 0, trees: .25, distance: 2800, particles: 160, lod: 170, anisotropy: 1 },
-  { name: 'Orta', scale: .83, dpr: 1.25, shadow: 512, extent: 55, trees: .55, distance: 3800, particles: 320, lod: 250, anisotropy: 2 },
-  { name: 'Yüksek', scale: 1, dpr: 1.5, shadow: 1024, extent: 85, trees: 1, distance: 4900, particles: 512, lod: 380, anisotropy: 4 },
-  { name: 'Ultra', scale: 1.2, dpr: 2, shadow: 2048, extent: 115, trees: 1, distance: 6300, particles: 768, lod: 560, anisotropy: 8 },
+  { name: 'Düşük', scale: .68, dpr: 1, shadow: 0, extent: 0, trees: .25, distance: 2800, particles: 160, lod: 170, anisotropy: 1,
+    terrain: 1800, trail: 14, shadowInterval: 1, smoothing: 0 },
+  { name: 'Orta', scale: .83, dpr: 1.25, shadow: 512, extent: 55, trees: .55, distance: 3800, particles: 320, lod: 250, anisotropy: 2,
+    terrain: 2600, trail: 22, shadowInterval: 3, smoothing: .6 },
+  { name: 'Yüksek', scale: 1, dpr: 1.5, shadow: 1024, extent: 85, trees: 1, distance: 4900, particles: 512, lod: 380, anisotropy: 4,
+    terrain: 3600, trail: 34, shadowInterval: 2, smoothing: .78 },
+  { name: 'Ultra', scale: 1.2, dpr: 2, shadow: 2048, extent: 115, trees: 1, distance: 6300, particles: 768, lod: 560, anisotropy: 8,
+    terrain: 5400, trail: 48, shadowInterval: 1, smoothing: .85 },
 ];
 
 export function savedQuality() {
@@ -13,8 +17,9 @@ export function savedQuality() {
   return 2;
 }
 
-export function recommendation(level, fps) {
-  return Math.min(3, Math.max(0, level + (fps < 48 ? -1 : fps >= 75 ? 1 : 0)));
+export function recommendation(level, fps, slow = 0) {
+  const change = fps < 51 || slow > .15 ? -1 : fps >= 75 && slow < .02 ? 1 : 0;
+  return Math.min(3, Math.max(0, level + change));
 }
 
 export function qualityMenu(controls, selectLevel) {
@@ -26,9 +31,10 @@ export function qualityMenu(controls, selectLevel) {
   const note = document.createElement('small');
   label.append(select);
   controls.prepend(label, note);
-  let elapsed, frames;
+  let elapsed, frames, slow, previous, suggested;
   function reset() {
-    elapsed = frames = 0;
+    elapsed = frames = slow = 0;
+    suggested = previous = Number(select.value);
     note.textContent = 'Ölçülüyor…';
   }
   reset();
@@ -44,10 +50,14 @@ export function qualityMenu(controls, selectLevel) {
       if (dt <= 0 || dt > .25 || document.hidden) return;
       elapsed += dt;
       frames++;
+      if (dt > 1/35) slow++;
       if (elapsed < 5) return;
       const fps = frames / elapsed;
-      note.textContent = Math.round(fps) + ' FPS · Öneri ' + presets[recommendation(Number(select.value), fps)].name;
-      elapsed = frames = 0;
+      const candidate = recommendation(Number(select.value), fps, slow/frames);
+      if (candidate === previous) suggested = candidate;
+      previous = candidate;
+      note.textContent = Math.round(fps) + ' FPS · Öneri ' + presets[suggested].name;
+      elapsed = frames = slow = 0;
     },
   };
 }

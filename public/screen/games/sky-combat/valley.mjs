@@ -61,7 +61,17 @@ function river(heightAt, detail, sky) {
         vec3 r = reflect(-view,n);
         float fresnel = pow(1.-max(dot(n,view),0.), 4.);
         vec3 base = mix(vec3(.16,.48,.47),vec3(.012,.108,.157), smoothstep(0.,.85,d));
-        vec3 col = mix(base,horizon(r,cameraPosition.y),.11+.83*fresnel);
+        vec3 reflection = detail < .5 ? vec3(.47,.64,.79) : horizon(r,cameraPosition.y);
+        if (detail > 1.5) {
+          vec2 ripple = texture2D(wave, uv*3.8 - time*.024).rg - .5;
+          r = normalize(r + vec3(ripple.x,0.,ripple.y)*.12);
+          reflection = horizon(r,cameraPosition.y);
+          if (detail > 2.5) {
+            vec2 skyUV = (world.xz + wind + r.xz * (3090./max(.22,r.y))) / 10800.;
+            reflection = mix(reflection,vec3(.91,.94,1.),texture2D(cloudShade,skyUV).r*.42);
+          }
+        }
+        vec3 col = mix(base,reflection,.11+.83*fresnel);
         if(detail>.5) col += vec3(1.,.88,.62)*pow(max(dot(r,solar),0.),170.)*3.;
         col += .15*(1.-smoothstep(.0,.23,d))*x;
         col = aerial(col * cloudLight(world),world);
@@ -92,12 +102,19 @@ export function buildValley(scene, textures) {
   sun.shadow.bias = -.00009;
   sun.shadow.radius = 1.6;
   const terrain = terrainTiles(ground);
-  for (const tile of terrain.children) tile.receiveShadow = true;
+  // Kutular ve örnek küreleri dünya koordinatlarında. Her görünümde aşağıda bir kez sınanır.
+  for (const tile of terrain.children) {
+    tile.receiveShadow = true;
+    tile.frustumCulled = false;
+  }
+  for (const group of [trees, stones]) {
+    for (const batch of group.children) batch.frustumCulled = false;
+  }
   sky.illuminate(trees);
   sky.illuminate(stones);
   const frustum = new T.Frustum(), projection = new T.Matrix4();
   scene.add(terrain, water, trees, stones, new T.HemisphereLight(0xc2ddff, 0x998b7b, 1.16), sun, sun.target);
-  let density = 1, drawDistance = 4900, richness = 1;
+  let farRange = 4200, density = 1, drawDistance = 4900, richness = 1;
   const check = (origin, eye, t) => {
     const x = origin.x + (eye.x - origin.x) * t;
     const z = origin.z + (eye.z - origin.z) * t;
@@ -126,6 +143,7 @@ export function buildValley(scene, textures) {
       detail.value = level;
       richness = profile.trees;
       drawDistance = profile.distance;
+      farRange = profile.terrain;
       stones.visible = level !== 0;
       sky.quality(level);
       sun.castShadow = !!profile.shadow;
@@ -134,10 +152,10 @@ export function buildValley(scene, textures) {
         sun.shadow.radius = .265 / texel;
         sun.shadow.normalBias = texel * .19;
       }
-      if (profile.shadow && sun.shadow.mapSize.x !== profile.shadow) {
+      if (!profile.shadow || sun.shadow.mapSize.x !== profile.shadow) {
         sun.shadow.map?.dispose();
         sun.shadow.map = null;
-        sun.shadow.mapSize.setScalar(profile.shadow);
+        if (profile.shadow) sun.shadow.mapSize.setScalar(profile.shadow);
       }
       if (profile.extent) {
         const d = profile.extent;
@@ -145,7 +163,7 @@ export function buildValley(scene, textures) {
         sun.shadow.camera.updateProjectionMatrix();
       }
       for (const texture of textures || []) {
-        if (!texture) continue;
+        if (!texture || texture.anisotropy === Math.min(2, profile.anisotropy)) continue;
         texture.anisotropy = Math.min(2, profile.anisotropy);
         texture.needsUpdate = true;
       }
@@ -159,23 +177,50 @@ export function buildValley(scene, textures) {
       // Uzun ufuk karolarında küre sınırı fazla genişler. Kutular dünya koordinatındadır.
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-      for (const tile of terrain.children) tile.visible = frustum.intersectsBox(tile.geometry.boundingBox);
+      for (const tile of terrain.children) {
+        const g = tile.geometry;
+        tile.visible = frustum.intersectsBox(g.boundingBox);
+        if (!tile.visible) continue;
+        const full = g.userData.full;
+        const far = !tile.occupied && g.boundingBox.distanceToPoint(camera.position) > farRange;
+        g.setDrawRange(far ? full : 0, far ? g.index.count-full : full);
+      }
       cover.value = density * richness;
       const range = drawDistance * (.67 + .33 * density);
       for (const batch of stones.children) {
+        if (!stones.visible || !frustum.intersectsSphere(batch.boundingSphere)) {
+          batch.visible = false;
+          continue;
+        }
         const d = camera.position.distanceTo(batch.boundingSphere.center);
         const factor = 1 - smoothstep(d, range * .62, range);
         batch.count = Math.round(batch.instanceMatrix.count * factor);
-        batch.visible = stones.visible && batch.count > 0;
+        batch.visible = batch.count > 0;
       }
       for (const batch of trees.children) {
+        if (!frustum.intersectsSphere(batch.boundingSphere)) {
+          batch.visible = false;
+          continue;
+        }
         const d = camera.position.distanceTo(batch.boundingSphere.center);
         const factor = 1 - smoothstep(d, range * .38, range);
         batch.count = Math.round(batch.instanceMatrix.count * factor * cover.value);
         batch.visible = batch.count > 0;
       }
     },
-    update(time, center) {
+    update(time, center, pilots = []) {
+      // Her kamera, diğer uçakların altındaki yüzeyi de tam çözünürlükte görür.
+      for (const tile of terrain.children) {
+        const { min, max } = tile.geometry.boundingBox;
+        tile.occupied = false;
+        for (const pilot of pilots) {
+          const { x, z } = pilot.flight.state;
+          if (x >= min.x-150 && x <= max.x+150 && z >= min.z-150 && z <= max.z+150) {
+            tile.occupied = true;
+            break;
+          }
+        }
+      }
       sun.target.position.copy(center);
       sun.position.copy(sunlight).multiplyScalar(235).add(center);
       sky.update(time);

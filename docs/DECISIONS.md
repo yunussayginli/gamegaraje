@@ -1,5 +1,28 @@
 # 3D entegrasyonu için kararlar ve öneriler
 
+**20 Aralık 2026 · M6.8 gösterge eşzamanlaması**
+
+- Uçak görünürlüğü değiştiğinde skor, uyarı ve canı aynı karede yenile. Ekran ile telefonun normal 10 Hz güncelleme döngüsünü koru. Lobi katılım bildirimini oyun başlarken kaldır, oyun içi bağlantı uyarılarını koru.
+- [Canlı maç ölçümleri](M6_PERFORMANCE.md) ile sabit kamera iş yüklerini ayrı raporla. Farklı Chrome sürümlerindeki kısa koşular tek başına hız kaybının nedenini belirlemez.
+
+**20 Aralık 2026 · M6.7 grafik profilleri**
+
+- [GPU ölçümlerinde](M6_PERFORMANCE.md) arazi ve MSAA öne çıktı. [Arazi](../public/screen/games/sky-combat/terrain.mjs) ortak köşe tamponunda iki indeks aralığı kullanır. Uzak karoların içi seyreltilir, sınırın her köşesi korunur. Her pilotun altı ve yatayda 150 m yakınındaki karolar tüm görünümlerde tam ayrıntıda kalır. Çarpışma daima özgün yüzeyi kullanır.
+- Sahne dönüşümleri kare başına bir kez güncellenir. Görünürlük, uzaklık ve sis kameraya göre hesaplanır. [Kenar filtresi](../public/screen/engine/edges.mjs) MSAA'nın yerini aldı. ACES ve sRGB sonrasında tek kare kopyasını kullanır. Örnekleme komşu bölmeye geçmez. Profil düşürüldüğünde veya tuval boyutu değiştiğinde gereksiz doku bırakılır.
+- Otomatik profil geçişi yok. Saniyedeki kare sayısı ve 28,6 ms'yi aşan kare oranı birlikte değerlendirilir. Kısa takılmaların öneriyi sürekli değiştirmemesi için iki ölçümün uyuşması beklenir.
+
+**17 Aralık 2026 · M6.6 ortak ekran sesi**
+
+- [Ses yönetimi](../public/screen/games/sky-combat/audio.mjs) her karede M5 olaylarını tür başına en yakın kaynakta birleştirir. Motor parametreleri en fazla 20 Hz'de güncellenir. Gaz ve hız ortalaması ile art yakıcı ve hasarlı uçak oranları aynı miksi besler. Kamera veya pilot başına ses bağlamı açılmaz.
+- [Mikser](../public/screen/games/sky-combat/mixer.mjs) beş sentez ve iki kayıt katmanına ek olarak en çok 12 eşzamanlı olay sesi kullanır. Sıradan efektler ilk altı kanalı kullanabilir. Füze, kilit, uyarı ve sonuçlar için pay ayrılır. Önemli işaretlerde motor kısa süre kısılır, ortak çıkış dinamik aralık sıkıştırıcısından geçer.
+- [Dört kayıt](ASSET_LICENSES.md#m66-ses) yalnız ses açıldığında M6.1 önbelleğinden çözülür. Eksik veya desteklenmeyen Ogg için sentez sürer. Lobiye çıkış bağlamı kapatır. Normal maç bitiminde motorlar 220 ms içinde durur, sonuç ezgisi için en fazla 940 ms sonra bağlam kapatılır. Yeni miks eski ezgiyi keser.
+
+**17 Aralık 2026 · M6.5 efektler ve kamera**
+
+- [Efektler](../public/screen/games/sky-combat/effects.mjs) M5 olaylarını doğrudan alır. Füze teması çizime kadar bekler. Aynı pilot imha edilmişse o yaşam için tek patlama ve tek imha sesi çıkar. Bağlantı, yaşam ve uçuş sıfırlama bilgisi eski izlerin yeni uçağa taşınmasını önler.
+- [Parçacıklar](../public/screen/games/sky-combat/particles.mjs) ve [izler](../public/screen/games/sky-combat/trails.mjs) karede bir kez hazırlanır. 64 halka tamponda en fazla 48'er nokta saklanır. Kameraya yönelme ve uzaklıkla sadeleşme GPU'da yapılır. Isı dalgası yalnız egzozun yüzeyini oynatır. Ek ışık veya ekran kopyası gerekmez.
+- [Takip kamerası](../public/screen/games/sky-combat/chase.mjs) yönü yumuşatır, konumu doğrudan uçağa bağlar. Böylece hız arttığında uçak uzaklaşmaz. Yeniden doğuşta yeni konuma geçer ve takip mesafesini kısaltır. Zemin denetimi sarsıntıdan sonra uygulanır.
+
 **13 Aralık 2026 · M6.4 atmosfer ve aydınlatma**
 
 - [Atmosfer](../public/screen/games/sky-combat/atmosphere.mjs) tek güneş yönü, irtifaya bağlı ufuk ve Rayleigh ile ileri saçılma yaklaşımı kullanır. Arazi, su, bitkiler ve uçakta uzaklık sisi ile bulut gölgesi doğrusal renk uzayında uygulanır.

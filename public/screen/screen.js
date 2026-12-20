@@ -82,7 +82,7 @@
   });
 
   socket.on('player:joined', (p) => {
-    toast(`${p.name} garaja girdi`);
+    toast(`${p.name} garaja girdi`, flow.phase === 'lobby');
     api.sendTo(p.id, 'menu:list', flow.menuPayload());
     if (flow.phase === 'results') api.sendTo(p.id, 'game:results', flow.results);
     if (flow.game && flow.phase === 'playing') {
@@ -427,6 +427,8 @@
         return;
       }
 
+      // Lobiden kalan katılım bildirimi ilk karelerde oyuncu göstergelerini örtmesin.
+      if (lobbyToast) $('toast').classList.remove('on');
       if (flow.game) flow.game.destroy();
       bgAnim.stop();
       flow.paused = false;
@@ -519,7 +521,9 @@
 
   // ---------- Bildirim ----------
   let toastTimer;
-  function toast(msg) {
+  let lobbyToast = false;
+  function toast(msg, lobbyOnly = false) {
+    lobbyToast = lobbyOnly;
     $('toast').textContent = msg;
     $('toast').classList.add('on');
     clearTimeout(toastTimer);

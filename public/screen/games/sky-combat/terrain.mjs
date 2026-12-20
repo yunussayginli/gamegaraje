@@ -156,14 +156,44 @@ export function createTerrain() {
   return { ground, heightAt };
 }
 
+// Uzak kısımlarda 2×2 hücreyi birleştir. Komşu karo tam ayrıntıda olsa da
+// sınırın her köşesini tutarak iki ağın aynı kenarı paylaşmasını sağla.
+function distantIndices(per) {
+  const out = [];
+  for (let row = 0; row < per; row += 2) {
+    for (let col = 0; col < per; col += 2) {
+      const a = row*edge + col, b = a + 2*edge, center = a + edge + 1;
+      if (row && col && row+2 < per && col+2 < per) {
+        out.push(a, b, a+2, b, b+2, a+2);
+        continue;
+      }
+      const ring = [a];
+      if (!col) ring.push(a+edge);
+      ring.push(b);
+      if (row+2 === per) ring.push(b+1);
+      ring.push(b+2);
+      if (col+2 === per) ring.push(a+edge+2);
+      ring.push(a+2);
+      if (!row) ring.push(a+1);
+      for (let i = 0; i < ring.length; i++) out.push(center, ring[i], ring[(i+1)%ring.length]);
+    }
+  }
+  return new Uint32Array(out);
+}
+
 export function terrainTiles(ground) {
   const root = new T.Group(), per = divisions / 5, source = ground.geometry;
+  const far = distantIndices(per), full = per * per * 6;
   root.name = 'ValleyTiles';
   for (let y = 0; y < divisions; y += per) {
     for (let x = 0; x < divisions; x += per) {
       const tile = new T.BufferGeometry();
       for (const key in source.attributes) tile.setAttribute(key, source.attributes[key]);
-      const indices = new Uint32Array(per * per * 6);
+      const indices = new Uint32Array(full + far.length);
+      const base = y * edge + x;
+      for (let i = 0; i < far.length; i++) indices[full+i] = base + far[i];
+      tile.setDrawRange(0, full);
+      tile.userData.full = full;
       const bounds = new T.Box3(), point = new T.Vector3();
       for (let row = 0; row <= per; row++) {
         for (let col = 0; col <= per; col++) {

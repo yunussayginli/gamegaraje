@@ -1,10 +1,31 @@
 # Sky Combat varlık kaydı
 
+## M6.8 · 20 Aralık 2026 denetimi
+
+[Sunucudaki](../server.js) sekiz Sky Combat dosyasının biri özgün M2 yedeği. Kalan yedi dosyanın aşağıdaki üretici ve CC0 kayıtları yeniden kontrol edildi. Bu kapsamda eksik zorunlu atıf veya uyumsuz lisans saptanmadı.
+
+- Tevy LOD0 ve LOD2 kaynakları içe aktarıcının SHA-256 denetiminden geçti. Yeniden üretilen Mk II dosyasının SHA-256 değeri depodakiyle aynı. İki JPEG'in MD5 değerleri [Poly Haven dosya kaydıyla](https://api.polyhaven.com/files/rock_face_03) eşleşti.
+- Aşağıdaki Kenney, gmason ve EZduzziteh kaynaklarından aynı işlemlerle üretilen dört Ogg kaydının çözümlenmiş PCM örnekleri yerel dosyalarla birebir eşleşti. Kaynak arşivleri depoya eklenmedi.
+- Ayrı yazılım bileşeni Three.js 0.180.0, © 2010–2025 three.js authors. [MIT bildirimi](https://github.com/mrdoob/three.js/blob/r180/LICENSE) kurulu paketten `/screen/vendor/three.LICENSE.txt` yolunda sunulur. Beş modülün HTTP `Link` başlığındaki lisans bağlantısı ve tam metnin erişimi doğrulandı. Modülleri ayrı dağıtırken metni de dahil et.
+
 | Varlık ve üretici | Kaynak ve izin | Yerel dosya | Düzenleme ve kullanım |
 |---|---|---|---|
 | Rock Face 03 · Fotoğraf Dario Barresi, işleme Rico Cilliers | [Poly Haven](https://polyhaven.com/a/rock_face_03) · [CC0](https://polyhaven.com/license) · ticari kullanım ve yeniden dağıtım serbest, atıf zorunlu değil | [Renk](../screen/public/assets/textures/terrain/rock-face-03/rock-Diffuse.jpg) ve [OpenGL normal](../screen/public/assets/textures/terrain/rock-face-03/rock-nor_gl.jpg) | Özgün 1K JPEG dosyaları yeniden adlandırıldı. Poly Haven dosya özetleriyle doğrulandı. Kayalık yüzeyler için yerel örnekleme. |
 | Stealth Fighter v1 · tevy.dev | [Özgün sayfa](https://tevy.dev/models/stealth-fighter) · [LOD0](https://tevy.dev/models/stealth-fighter/v1/lod0.glb) ve [LOD2](https://tevy.dev/models/stealth-fighter/v1/lod2.glb) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) · ticari kullanım, değişiklik ve dağıtım serbest, atıf zorunlu değil | [Kırlangıç Mk II](../screen/public/assets/models/planes/kirlangic-mk2.glb) | İki ayrıntı düzeyi tek dosyada. Uçuşa uyarlama, eksen ve merkez düzeltmesi, üç gömülü harita, pilot işaretleri, hareketli yüzeyler ve efekt bağlantıları. |
 | Kırlangıç M2 · GameGaraje | [Proje kaydı](../screen/public/assets/CREDITS.md) · [ISC](../package.json) | [M2](../screen/public/assets/models/planes/kirlangic.glb) | Özgün yedek model. |
+
+## M6.6 ses
+
+17 Aralık 2026'da kaynak sayfaları ve Kenney arşivindeki `License.txt` kontrol edildi. Aşağıdaki sesler [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) kapsamında ticari oyunda kullanılabilir, değiştirilebilir ve yeniden dağıtılabilir. Zorunlu atıf yoktur. [Yerel kayıtlar](../screen/public/assets/audio/sky-combat/) tek kanallı 44,1 kHz Ogg Vorbis biçimindedir.
+
+| Yerel dosya | Üretici ve özgün kaynak | Kullanılan kayıt ve uyarlama |
+|---|---|---|
+| [turbine.ogg](../screen/public/assets/audio/sky-combat/turbine.ogg) | Kenney · [Sci-Fi Sounds 1.0](https://opengameart.org/content/sci-fi-sounds) ve gmason · [Underwater or space engine rumble](https://opengameart.org/content/underwater-or-space-engine-rumble) | `thrusterFire_000/003.ogg` ile `underwater_or_space_engine_0.ogg` kaydının 8–34. saniyeleri. Uğultu hızlandırıldı, süzüldü ve itki katmanıyla çapraz geçişli 12 sn döngüye dönüştürüldü. |
+| [burner.ogg](../screen/public/assets/audio/sky-combat/burner.ogg) | Aynı Kenney ve gmason kaynakları | `thrusterFire_001/004.ogg` ve aynı uğultunun 40–60. saniyelerinden 9 sn art yakıcı döngüsü. |
+| [cannon.ogg](../screen/public/assets/audio/sky-combat/cannon.ogg) | Kenney · [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | `impactMetal_002.ogg` ve `explosionCrunch_000.ogg` kısaltılıp süzüldü, darbe sonunda genlik azaltıldı. |
+| [blast.ogg](../screen/public/assets/audio/sky-combat/blast.ogg) | EZduzziteh · [Explosions](https://opengameart.org/content/explosions-4) ve Kenney · [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | `explosion3.ogg` ile 60 ms gecikmeli `explosionCrunch_003.ogg` birleştirildi. Kısa isabet ve imha aynı tamponu kullanır. |
+
+Motor katmanları jet uçuşu için tasarlanmış seslerdir. Kaynaklardan biri filtrelenmiş deniz kaydıdır. Rüzgâr, türbin ıslığı, füze, karşı tedbir, uyarılar ve arayüz tonları [oyun kodunda](../public/screen/games/sky-combat/mixer.mjs) üretilir.
 
 ## M6.4 atmosfer
 
@@ -24,4 +45,4 @@ node tools/import-sky-jet.mjs C:/Temp/lod0.glb C:/Temp/lod2.glb screen/public/as
 
 Meshopt ve KTX2 yalnız üretimde çözülür. Renk 2048² sRGB, normal ve birleşik AO/pürüzlülük/metallik 1024² veri dokularıdır. Kaynakta uçuş için gerekmeyen iniş takımı çıkarıldı. Oyun tek yerel GLB kullanır. Önceki özgün Mk II sürümünü ayrı dosyaya üretmek için `node tools/build-sky-aircraft.mjs C:/Temp/klasik.glb` çalıştırılabilir.
 
-Kaya dokularının içerikleri taşınırken SHA-256 ile doğrulandı. Gökyüzü, bitkiler, efektler ve sesler [proje koduyla](../screen/public/assets/CREDITS.md) üretiliyor.
+Kaya dokularının içerikleri taşınırken SHA-256 ile doğrulandı. Gökyüzü, bitkiler ve görsel efektler [proje koduyla](../screen/public/assets/CREDITS.md) üretiliyor.

@@ -9,7 +9,7 @@
 | `models/planes/`, `models/vegetation/` | `model(url)` glTF veya GLB sahnesini döndürür. Görünümler için kopyala. |
 | `textures/terrain/`, `textures/vfx/` | `texture(url, true)` sRGB renk, `texture(url)` normal, AO, metalik ve pürüzlülük verisidir. |
 | `hdri/` | `environment(url)` Radiance HDR dosyasını doğrusal yarım duyarlıklı yansıma haritasına çevirir. |
-| `audio/` | `audio(url, context)` verilen Web Audio bağlamıyla ses tamponu çözer. |
+| `audio/sky-combat/` | `audio(url, context)` etkin Web Audio bağlamıyla [motor ve çatışma kayıtlarını](ASSET_LICENSES.md#m66-ses) çözer. |
 
 [Sky Combat örneği](../public/screen/games/sky-combat/preview.mjs) `batch` ile paralel işler, yedekler ve ilerleme bildirimi kullanır. Paylaşılan kaynakları pilot bazında serbest bırakma. Motor kapanışta temizler. Aşağıdaki satın alma veya indirme önerileri ve örnek dosya adları envanter değildir.
 

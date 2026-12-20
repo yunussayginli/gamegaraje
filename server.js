@@ -136,20 +136,26 @@ async function start() {
   app.get('/favicon.ico', (_req, res) => res.status(204).end());
 
   // Yalnızca ekranın kullandığı tarayıcı modüllerini ve onaylı varlıkları sun.
+  const threeLicense = '/screen/vendor/three.LICENSE.txt';
+  app.get(threeLicense, (_req, res) => {
+    res.type('text/plain').sendFile('LICENSE', { root: path.resolve(path.dirname(require.resolve('three')), '..') });
+  });
   for (const file of ['three.module.js', 'three.core.js']) {
     app.get('/screen/vendor/' + file, (_req, res) => {
-      res.sendFile(file, { root: path.dirname(require.resolve('three')) });
+      res.links({ license: threeLicense }).sendFile(file, { root: path.dirname(require.resolve('three')) });
     });
   }
   for (const file of ['loaders/GLTFLoader.js', 'loaders/HDRLoader.js', 'utils/BufferGeometryUtils.js']) {
     app.get('/screen/vendor/' + file, (_req, res) => {
       const source = require.resolve('three/addons/' + file);
-      res.sendFile(path.basename(source), { root: path.dirname(source) });
+      res.links({ license: threeLicense }).sendFile(path.basename(source), { root: path.dirname(source) });
     });
   }
   const assetRoot = path.join(__dirname, 'screen/public/assets');
   for (const file of [
     'models/planes/kirlangic.glb', 'models/planes/kirlangic-mk2.glb',
+    'audio/sky-combat/turbine.ogg', 'audio/sky-combat/burner.ogg',
+    'audio/sky-combat/blast.ogg', 'audio/sky-combat/cannon.ogg',
     'textures/terrain/rock-face-03/rock-Diffuse.jpg', 'textures/terrain/rock-face-03/rock-nor_gl.jpg',
   ]) {
     app.get('/assets/' + file, (_req, res) => res.sendFile(file, { root: assetRoot }));
