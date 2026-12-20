@@ -1,5 +1,11 @@
 # 3D entegrasyonu için kararlar ve öneriler
 
+**17 Aralık 2026 · M6.6 ortak ekran sesi**
+
+- [Ses yönetimi](../public/screen/games/sky-combat/audio.mjs) her karede M5 olaylarını tür başına en yakın kaynakta birleştirir. Motor parametreleri en fazla 20 Hz'de güncellenir. Gaz ve hız ortalaması ile art yakıcı ve hasarlı uçak oranları aynı miksi besler. Kamera veya pilot başına ses bağlamı açılmaz.
+- [Mikser](../public/screen/games/sky-combat/mixer.mjs) beş sentez ve iki kayıt katmanına ek olarak en çok 12 eşzamanlı olay sesi kullanır. Sıradan efektler ilk altı kanalı kullanabilir. Füze, kilit, uyarı ve sonuçlar için pay ayrılır. Önemli işaretlerde motor kısa süre kısılır, ortak çıkış dinamik aralık sıkıştırıcısından geçer.
+- [Dört kayıt](ASSET_LICENSES.md#m66-ses) yalnız ses açıldığında M6.1 önbelleğinden çözülür. Eksik veya desteklenmeyen Ogg için sentez sürer. Lobiye çıkış bağlamı kapatır. Normal maç bitiminde motorlar 220 ms içinde durur, sonuç ezgisi için en fazla 940 ms sonra bağlam kapatılır. Yeni miks eski ezgiyi keser.
+
 **17 Aralık 2026 · M6.5 efektler ve kamera**
 
 - [Efektler](../public/screen/games/sky-combat/effects.mjs) M5 olaylarını doğrudan alır. Füze teması çizime kadar bekler. Aynı pilot imha edilmişse o yaşam için tek patlama ve tek imha sesi çıkar. Bağlantı, yaşam ve uçuş sıfırlama bilgisi eski izlerin yeni uçağa taşınmasını önler.

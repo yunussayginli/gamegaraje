@@ -61,7 +61,13 @@ Bulut hacmi 3090–4114 m arasındadır. Düşükten Ultra'ya ışın başına e
 
 İrtifa ve hız arttıkça motorlarda yoğunlaşma izi, sert dönüşlerde kanat uçlarında buhar belirir. Gövde %40 veya altına düştüğünde egzoz izi kararır. Altın nişangâh isabeti doğrular. **F3** sayacı görünür havuz öğeleriyle birlikte en fazla 32 etkin füzeyi sayar. Egzoz ve iz şeritleri ayrı çizilir.
 
-Her maçta ortak ekranda **Sesi aç** düğmesine bas. Genel, Motor ve Efekt düzeyleri ile görüntü tercihleri tarayıcıda saklanır. Bölünmüş görünümde canlı pilotların motorları ortak bir ses oluşturur. Tek kamerada olay sesleri izlenen uçağa uzaklıkla azalır.
+### Ortak ekran sesi
+
+İlk maçta ortak ekranda **☰ → Sesi aç** düğmesine bas. **Genel**, **Motor**, **Efekt** ve **Sesi kapat** tercihleri bu tarayıcıda saklanır. Ses açık bırakıldıysa sonraki maçta ekranın ilk tuş veya dokunma hareketiyle etkinleşir. Telefonun oyunu başlatması tek başına sesi açmaz. Müzik ve kumandada oyun sesi yoktur.
+
+Bölünmüş ekranda canlı uçaklar tek motor sesi oluşturur. Tek kamerada izlenen uçağın motoru ve uyarıları duyulur, uzaktaki olaylar hafifler. Geri sayım, kilit, gelen füze, kritik hasar ve yeniden doğuşun ayrı işaretleri vardır. Sonuç ezgisi tek kamerada izlenen pilotun sonucunu, bölünmüş ekranda galibiyeti veya beraberliği bildirir.
+
+### Uçak ve vadi
 
 [Kırlangıç Mk II](ASSET_LICENSES.md) yaklaşık 11,7 m açıklığa ve 17,72 m uzunluğa sahiptir. Kanatçıklar yatışla, yatay kuyruk yunuslamayla, dümenler son iki fizik adımının yön farkıyla ve flaplar hızla hareket eder. Kanat ve kuyruk bantları pilot rengini taşır. Uzakta tek çizimlik sabit modele ve mevcut ekran göstergelerine geçilir. Ayrıntı eşiği tek kamerada temel mesafenin %60'ı, 2–4 kamerada %43'ü, 5–8 kamerada %32'sidir. Alt sınır 75 metredir.
 

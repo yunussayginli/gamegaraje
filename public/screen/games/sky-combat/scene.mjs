@@ -27,7 +27,7 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
   const { scene, renderer } = engine;
   const valley = buildValley(scene, textures);
   const points = sockets(model);
-  const fx = effects(scene, controls, api, points);
+  const fx = effects(scene, controls, api, points, engine.assets);
   const match = new Deathmatch(valley.heightAt, fx.event);
   let nextPhone = 0;
   const fleet = [];

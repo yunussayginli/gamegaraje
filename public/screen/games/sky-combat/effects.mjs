@@ -6,7 +6,7 @@ import { particles } from './particles.mjs';
 import { trails } from './trails.mjs';
 
 // Olaylar sabit simülasyon adımından gelir. Havuzlar bütün kameralar için bir kez ilerletilir.
-export function effects(scene, controls, api, points = sockets()) {
+export function effects(scene, controls, api, points = sockets(), assets) {
   const jets = plumes(scene, points);
   const pool = particles(scene), lines = trails(scene);
   const { emit } = pool;
@@ -14,7 +14,7 @@ export function effects(scene, controls, api, points = sockets()) {
   const destroyed = new WeakMap(), roster = new Set();
   const impacts = new Map();
   let nextTrail = 0, closed = false, burstLimit = 12;
-  const audio = sharedAudio(controls);
+  const audio = sharedAudio(controls, assets);
   let calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (controls) {
     try { calm = JSON.parse(localStorage.getItem('sky-calm')) ?? calm; } catch {}

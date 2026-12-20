@@ -2,12 +2,17 @@
 
 **13 Aralık 2026 · [Sky Combat M6](SKY_COMBAT.md) uygulandı.** 1–8 pilot, önceki uçuş ve maç kuralları, telefon düzeni ve SVG referanslı göstergeler korundu. M7 başlatılmadı.
 
-## 17 Aralık 2026 · M6.5 devam noktası
+## 17 Aralık 2026 · M6.6 devam noktası
+
+- Ortak ekran sesi tamamlandı. [Oyun dizininde](../public/screen/games/sky-combat/) `audio.mjs` olayları, sessiz tercihini ve maç ömrünü, `mixer.mjs` motor, rüzgâr, çatışma ve uyarı katmanlarını yönetir. `scene.mjs` ve `effects.mjs` varlık önbelleğini iletir. `server.js` izin listesine [dört CC0 kayıt](ASSET_LICENSES.md#m66-ses) eklendi. [Miks kararları](DECISIONS.md) ve [kullanım](SKY_COMBAT.md#ortak-ekran-sesi) güncel. Telefon ve oyun kuralları değişmedi.
+- `npm test` 17 dosyada geçti. [Ses testi](../tests/sky-audio.test.js) olay birleştirme, öncelik, sonuç, perde ve tampon ömrünü denetler. Chrome'da kullanıcı etkileşimi, düzeyler, sessiz mod, duraklatma, yeniden doğuş, bozuk kayıt yedeği ve beş kez açma-kapama doğrulandı. [İki ve sekiz pilotlu miksler](M6_PERFORMANCE.md) kaydedilip dinlendi. Fiziksel TV, Safari ve uzun maç sınanmadı.
+- Sıradaki M6.7 grafik profilleri, bölünmüş ekran optimizasyonu ve varlık yönetimi. Bu turda başlanmadı. `quality.mjs`, `scene.mjs`, `preview.mjs`, `public/screen/engine/` altındaki `assets.mjs` ve `webgl.mjs`, `tools/profile-sky.js` ve M6.5 ölçümleriyle devam et.
+
+## M6.5 · Uçuş ve çatışma efektleri
 
 - Uçuş ve çatışma efektleri ile takip kamerası tamamlandı. [Oyun dizininde](../public/screen/games/sky-combat/) `aircraft.mjs`, `plumes.mjs` ve `trails.mjs` gaz, art yakıcı, buhar ve hasar izlerini üretir. `effects.mjs` ve `particles.mjs` ortak havuzdan atış, füze, karşı tedbir ve aşamalı patlamaları çizer. `chase.mjs` ve `scene.mjs` kamera geçişlerini, `instruments.mjs` ve `session.css` isabeti gösterir. [Kararlar](DECISIONS.md) ve [kaynak kaydı](../screen/public/assets/CREDITS.md) güncel. Uçuş, hasar, puanlama ve telefon protokolü değişmedi.
 - `npm test` 16 dosyada geçti. [Yeni test](../tests/sky-vfx.test.js) kamera, olay tekrarı, 8 pilot ve 32 füze, bağlantı ve kaynak temizliğini denetler. Chrome'da iki pilotlu maçta füze ve karşı tedbir, isabet, imha, tek puan, yeniden doğuş, azaltılmış hareket, görünüm değiştirme, oyuncu ayrılması ve lobiye dönüş doğrulandı. Dört kalite profili ve art arda maçlar sınandı.
 - [Ölçümlerde](M6_PERFORMANCE.md) yük altında 6 ve 8 pilotta sırasıyla 46,0 ve 43,0 FPS görüldü. Isı dalgası alev yüzeyiyle sınırlı. Mevcut kamera dış takip kamerası. Fiziksel telefon, TV ve uzun maç sınanmadı.
-- Sıradaki çalışma M6.6 ses iyileştirmeleri. Bu turda başlanmadı. [Şartname](SKY_COMBAT.md), `audio.mjs`, `effects.mjs`, `scene.mjs`, `preview.mjs`, `tests/sky-vfx.test.js` ve `tests/sky-presentation.test.js` ile devam et.
 
 ## M6.4 · Atmosfer, bulutlar ve aydınlatma
 

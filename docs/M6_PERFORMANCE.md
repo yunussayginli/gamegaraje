@@ -1,5 +1,20 @@
 # Sky Combat M6 ölçümleri
 
+## M6.6 · Ses çıkışı
+
+17 Aralık 2026 · Başsız Chrome 159, yerel ekran ve HTTPS kumandalar. Geçici test kopyasında ortak sıkıştırıcı çıkışından 48 kHz tek kanallı PCM kaydedildi. Aşağıdaki değerler tam ölçeğe göre mutlak örnek tepesidir. İki kayıtta da kırpılma saptanmadı.
+
+| Pilot | Deneme | Süre | Tepe |
+|---|---|---|---|
+| 2 | Geri sayım, kilit, füze, karşı tedbir, ateş, imha, yeniden doğuş, sonuç | 13,74 sn | 0,625 |
+| 8 | Ortak motor, düşük gazdan art yakıcıya geçiş, eşzamanlı ateş | 6,57 sn | 0,635 |
+
+İki pilotta silahlar tarayıcı kumandası ve maç girdisiyle çalıştırıldı. Yeniden doğuştan sonra sonuç ekranı için maç saati ileri alındı. Sekiz pilotta aynı anda verilen gazla türbin oynatma hızı 0,82× → 1,31× oldu. Dört Ogg toplam 267.863 bayt, her maçta dosya başına tek istek. Sessizde ve duraklatmada ölçülen çıkış sıfırdı. Dört dosyaya da bozuk veri verildiğinde sentez yedeği duyulabilir düzeyde sinyal üretti.
+
+Beş ardışık iki pilotlu maçta her açılışta 46 geometri ve 16 doku görüldü. Lobiye her dönüşte `AudioContext.state` kapalıydı ve WebGL bağlamı bırakıldı. Eski çizicinin sayaçları 0 geometri ve 1 dokuda kaldı, maçlar arasında artmadı.
+
+Kayıtlar dinlendi. Kritik hasar ve yenilgi ezgisi ayrıca test durumuyla dinlendi. Fiziksel hoparlör, TV ve uzun süreli döngü değerlendirmesi yapılmadı. [Otomatik test](../tests/sky-audio.test.js) olay sırasını, ses sınırını ve zamanlamayı sınar. Dinleme için iki pilotla sesi açıp kilit sonrası füze ve karşı tedbiri tetikle, ateşle imhayı ve yeniden doğuşu izle. Ses düzeylerini ayrı ayrı sıfırla, lobiye dön ve yeniden gir.
+
 ## M6.5 · Uçuş ve çatışma efektleri
 
 17 Aralık 2026 · Başsız Chrome, Yüksek, 1600×900, sessiz, yerel HTTPS kumandalar. [Ölçüm betiği](../tools/profile-sky.js) her oyuncu sayısında bölünmüş ekranda 3,2 saniye çalıştı. İlk iki sütun grubu girdi olmadan, geri sayımdan 700 ms sonra aynı rotada yapılan iki koşuyu karşılaştırır. Her koşuda 2, 4, 6 ve 8 pilot için ayrı maç açılıp lobiye dönüldü.

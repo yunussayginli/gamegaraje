@@ -150,6 +150,8 @@ async function start() {
   const assetRoot = path.join(__dirname, 'screen/public/assets');
   for (const file of [
     'models/planes/kirlangic.glb', 'models/planes/kirlangic-mk2.glb',
+    'audio/sky-combat/turbine.ogg', 'audio/sky-combat/burner.ogg',
+    'audio/sky-combat/blast.ogg', 'audio/sky-combat/cannon.ogg',
     'textures/terrain/rock-face-03/rock-Diffuse.jpg', 'textures/terrain/rock-face-03/rock-nor_gl.jpg',
   ]) {
     app.get('/assets/' + file, (_req, res) => res.sendFile(file, { root: assetRoot }));
