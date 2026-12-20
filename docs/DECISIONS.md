@@ -1,5 +1,10 @@
 # 3D entegrasyonu için kararlar ve öneriler
 
+**20 Aralık 2026 · M6.8 gösterge eşzamanlaması**
+
+- Uçak görünürlüğü değiştiğinde skor, uyarı ve canı aynı karede yenile. Ekran ile telefonun normal 10 Hz güncelleme döngüsünü koru. Lobi katılım bildirimini oyun başlarken kaldır, oyun içi bağlantı uyarılarını koru.
+- [Canlı maç ölçümleri](M6_PERFORMANCE.md) ile sabit kamera iş yüklerini ayrı raporla. Farklı Chrome sürümlerindeki kısa koşular tek başına hız kaybının nedenini belirlemez.
+
 **20 Aralık 2026 · M6.7 grafik profilleri**
 
 - [GPU ölçümlerinde](M6_PERFORMANCE.md) arazi ve MSAA öne çıktı. [Arazi](../public/screen/games/sky-combat/terrain.mjs) ortak köşe tamponunda iki indeks aralığı kullanır. Uzak karoların içi seyreltilir, sınırın her köşesi korunur. Her pilotun altı ve yatayda 150 m yakınındaki karolar tüm görünümlerde tam ayrıntıda kalır. Çarpışma daima özgün yüzeyi kullanır.

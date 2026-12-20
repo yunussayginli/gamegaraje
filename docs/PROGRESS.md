@@ -1,12 +1,15 @@
 # GameGaraje ilerleme durumu
 
-**13 Aralık 2026 · [Sky Combat M6](SKY_COMBAT.md) uygulandı.** 1–8 pilot, önceki uçuş ve maç kuralları, telefon düzeni ve SVG referanslı göstergeler korundu. M7 başlatılmadı.
+## 20 Aralık 2026 · M6.8 devam noktası
 
-## 20 Aralık 2026 · M6.7 devam noktası
+- M6.1–M6.7 için [son denetim](M6_ACCEPTANCE.md) yapıldı. `npm test` 18 dosyada geçti. Chrome'da tam maç, rövanş, sanal kumandalar, 40 bölme kontrolü ve dört sesli maçın temizliği doğrulandı. [24 ölçüm](M6_8_RESULTS.csv) ve [karşılaştırma](M6_PERFORMANCE.md) kayıtlı.
+- [Sahne](../public/screen/games/sky-combat/scene.mjs) ve [regresyon testi](../tests/sky-scene.test.js) imha ve dönüşte göstergelerin eşzamanlılığını korur. [Ekran](../public/screen/screen.js) lobideki katılım bildirimini oyun başında kaldırır. [Sunucu](../server.js) Three.js lisansına bağlantı verir. [Varlık denetimi](ASSET_LICENSES.md) ve [kararlar](DECISIONS.md) güncel.
+- **Kabul koşullu.** Yüksek profilde 60 FPS korunmadı. [Telefon ve TV kontrolleri](SKY_COMBAT.md#telefonda-kabul-testi) açık. Sıradaki paket M7 arayüz. Başlatılmadı.
+
+## M6.7 · Grafik profilleri
 
 - Grafik profilleri ve bölünmüş ekran optimizasyonu tamamlandı. [Çizici](../public/screen/engine/webgl.mjs) sahne dönüşümlerini karede bir kez günceller. `edges.mjs` bölge sınırlarını korur. [Oyun dizininde](../public/screen/games/sky-combat/) `terrain.mjs`, `valley.mjs`, `trails.mjs` ve `effects.mjs` ayrıntı bütçelerini, `scene.mjs`, `preview.mjs` ve `quality.mjs` canlı geçişleri ve öneriyi yönetir. [Kararlar](DECISIONS.md) ve [profil tablosu](SKY_COMBAT.md) güncel.
 - `npm test` 18 dosyada geçti. [Profil testi](../tests/sky-quality.test.js) karo kenarlarını, iz sınırlarını ve dört profilde aynı uçuş, isabet ve yeniden doğuş sonucunu doğrular. Chrome'da 40 piksel denetimi, beş sesli maç ve 14 ayrı bellek çevrimi geçti. [64 karşılaştırmada](M6_PERFORMANCE.md) Yüksek profil ortalaması 47,0 → 63,9 FPS. Tam 1080p ve yoğun ormanlarda 60 FPS korunamadı. Fiziksel TV, telefon ve uzun maç açık.
-- Sıradaki M6.8 görsel doğrulama, performans ve regresyon. Bu turda başlanmadı. `docs/M6_7_MATRIX.csv`, `tools/profile-sky-matrix.js`, `tools/check-sky-views.js`, `tools/profile-sky.js` ve `tests/sky-*.test.js` ile devam et.
 
 ## M6.6 · Ortak ekran sesi
 

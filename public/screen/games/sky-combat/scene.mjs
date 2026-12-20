@@ -117,17 +117,19 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
     const canvas = renderer.domElement;
     const screenAspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     const alpha = clock.advance(delta, update);
-    if (clock.time >= nextPhone) {
+    let refreshHud = clock.time >= nextPhone;
+    if (refreshHud) {
       if (match.phase !== 'solo' && api) updatePhones(match, api);
-      const rows = standings(match.pilots);
-      for (const view of views) view.hud.refresh(rows);
       nextPhone = clock.time + 0.1;
     }
     const lerp = T.MathUtils.lerp;
     for (let i = 0; i < pilots.length; i++) {
       const pilot = pilots[i];
       const { plane } = fleet[pilot.slot];
-      plane.visible = pilot.hp !== 0;
+      // İmha ve dönüşte ekranı aynı karede yenile, telefonun 10 Hz sınırını koru.
+      const visible = pilot.hp !== 0;
+      if (plane.visible !== visible) refreshHud = true;
+      plane.visible = visible;
       fleet[pilot.slot].thrust = fleet[pilot.slot].animate(pilot.flight, delta, clock.time);
       const { previous: a, state: b, notice, manual } = pilot.flight;
       plane.position.set(lerp(a.x, b.x, alpha), lerp(a.y, b.y, alpha), lerp(a.z, b.z, alpha));
@@ -138,6 +140,10 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
         if (pilot.status.textContent !== text) pilot.status.textContent = text;
         pilot.row.dataset.state = notice ? 'warning' : manual ? 'checked' : 'waiting';
       }
+    }
+    if (refreshHud) {
+      const rows = standings(match.pilots);
+      for (const view of views) view.hud.refresh(rows);
     }
     if (clock.time >= nextReadout) nextReadout = clock.time + 0.15;
     fx.draw(match, delta, clock.time, fleet);

@@ -44,6 +44,8 @@ GameGaraje üzerinden aynı odada **1–8 oyuncunun** telefonlarını kumanda, b
 
 ## M6 görüntü ve ses
 
+**M6.8 kabul durumu** · Chrome'da görsel denetim, kayıt dinleme, ağ ve oyun testleri yapıldı. [Kabul kaydı](M6_ACCEPTANCE.md) açık cihaz kontrollerini, [performans raporu](M6_PERFORMANCE.md) kare sürelerini gösterir. Fiziksel cihaz kabulü açık.
+
 Ortak ekrandaki **☰ → Görüntü** açılır listesinden seç. Varsayılan **Yüksek**. [Profil](../public/screen/games/sky-combat/quality.mjs) kenar yumuşatma dahil oyun sırasında uygulanır ve tarayıcıda saklanır.
 
 | Profil | Ölçek / azami piksel oranı | Gölge haritası / yarı genişlik | Ağaç yoğunluğu / menzil | Uçak temel mesafesi | Parçacık sınırı |
@@ -99,9 +101,11 @@ Ana model yüklenemezse M2 modeli kullanılır. Kaya dokuları açılamazsa araz
 
 Model yüklenemez veya WebGL 2 çalışmazsa kumanda testi ve lobiye dönüş kullanılabilir kalmalıdır.
 
-### iPhone / Safari kabulü
+### iPhone / Safari ve Android / Chrome kabulü
 
 - Dikey yön kilidini kapat. QR bağlantısını Safari’de HTTPS üzerinden aç. Hareket ve yön iznini ver. **Jiroskop** seç ve iki ters çevirme seçeneğini kapat.
 - Telefonu yatay, rahat uçuş konumunda sabit tutup **Ortala**’ya dokun. Sağ kenarı indirince sağa, sol kenarı indirince sola yatmalı. Üst kenarı ileri eğince burun inmeli, geri çekince kalkmalı. Merkeze dönünce yön komutu sıfırlanmalı.
 - Diğer yatay yöne çevirip kısa süre sabit tut. Uçak aniden yön değiştirmemeli. Dört hareketi tekrarla.
 - Ters çevirme seçeneklerini tek tek aç. Yalnız seçilen eksen dönmeli ve merkez değişmemeli. Sayfayı yenileyip tercihleri kontrol et. Sonunda ayarları eski haline getir ve joystick’i dene.
+- Android Chrome'da aynı yatay yön, eksen ve merkez kontrollerini yinele. İzin istemeyen cihazlarda doğrudan sensör verisini, izin reddinde veya sensör yokluğunda joystick ve gazın birlikte çalışmasını dene.
+- İki cihazı aynı odaya bağla. Birinde gaz ve joystick, diğerinde jiroskop kullan. Ekran kilidi ve yeniden bağlantı sonrası puan, pilot ve kalibrasyonu kontrol et. TV'de 8 bölmenin okunabilirliğini ve yoğun çatışmada uyarıların duyulmasını değerlendir. Cihazı, işletim sistemi ve tarayıcı sürümünü, yönü ve sonucu kaydet.

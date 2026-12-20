@@ -1,5 +1,13 @@
 # Sky Combat varlık kaydı
 
+## M6.8 · 20 Aralık 2026 denetimi
+
+[Sunucudaki](../server.js) sekiz Sky Combat dosyasının biri özgün M2 yedeği. Kalan yedi dosyanın aşağıdaki üretici ve CC0 kayıtları yeniden kontrol edildi. Bu kapsamda eksik zorunlu atıf veya uyumsuz lisans saptanmadı.
+
+- Tevy LOD0 ve LOD2 kaynakları içe aktarıcının SHA-256 denetiminden geçti. Yeniden üretilen Mk II dosyasının SHA-256 değeri depodakiyle aynı. İki JPEG'in MD5 değerleri [Poly Haven dosya kaydıyla](https://api.polyhaven.com/files/rock_face_03) eşleşti.
+- Aşağıdaki Kenney, gmason ve EZduzziteh kaynaklarından aynı işlemlerle üretilen dört Ogg kaydının çözümlenmiş PCM örnekleri yerel dosyalarla birebir eşleşti. Kaynak arşivleri depoya eklenmedi.
+- Ayrı yazılım bileşeni Three.js 0.180.0, © 2010–2025 three.js authors. [MIT bildirimi](https://github.com/mrdoob/three.js/blob/r180/LICENSE) kurulu paketten `/screen/vendor/three.LICENSE.txt` yolunda sunulur. Beş modülün HTTP `Link` başlığındaki lisans bağlantısı ve tam metnin erişimi doğrulandı. Modülleri ayrı dağıtırken metni de dahil et.
+
 | Varlık ve üretici | Kaynak ve izin | Yerel dosya | Düzenleme ve kullanım |
 |---|---|---|---|
 | Rock Face 03 · Fotoğraf Dario Barresi, işleme Rico Cilliers | [Poly Haven](https://polyhaven.com/a/rock_face_03) · [CC0](https://polyhaven.com/license) · ticari kullanım ve yeniden dağıtım serbest, atıf zorunlu değil | [Renk](../screen/public/assets/textures/terrain/rock-face-03/rock-Diffuse.jpg) ve [OpenGL normal](../screen/public/assets/textures/terrain/rock-face-03/rock-nor_gl.jpg) | Özgün 1K JPEG dosyaları yeniden adlandırıldı. Poly Haven dosya özetleriyle doğrulandı. Kayalık yüzeyler için yerel örnekleme. |

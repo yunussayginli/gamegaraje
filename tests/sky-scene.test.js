@@ -77,8 +77,11 @@ async function testScene() {
   }, scene, { replaceChildren() {}, append() {} });
   const pilots = [0, 1].map((slot) => ({ slot, connected: true, id: slot + 1, name: { textContent: 'Test' },
     color: '#ffeebb', row: { dataset: {} }, status: {} }));
+  const elements = [];
   global.document = { createElement() {
-    return { style: { setProperty() {} }, classList: { add() {}, toggle() {} }, append() {} };
+    const element = { style: { setProperty() {} }, classList: { add() {}, toggle() {} }, append() {} };
+    elements.push(element);
+    return element;
   } };
   game.configure(pilots, false);
   const fleet = world.children.filter((obj) => obj.getObjectByName('Pilot'));
@@ -107,13 +110,28 @@ async function testScene() {
       assert(Math.abs(fleet[slot].position[axis] - midpoint) < 1e-8);
     }
   }
+  // 100 ms yenileme aralığı içinde iki görünürlük değişimi.
+  const health = elements.find((el) => el.className === 'air-health');
+  const alert = elements.find((el) => el.className === 'air-alert');
+  pilots[0].hp = 0;
+  pilots[0].wait = 1;
+  game.draw(0);
+  assert.equal(fleet[0].visible, false);
+  assert.match(health.textContent, /%0$/);
+  assert.match(alert.textContent, /DÖNÜŞ · 1/);
+  pilots[0].hp = game.match.r.health;
+  pilots[0].wait = 0;
+  game.draw(0);
+  assert.equal(fleet[0].visible, true);
+  assert.match(health.textContent, /%100$/);
+  assert.doesNotMatch(alert.textContent, /DÖNÜŞ/);
   const remaining = pilots[1];
   const previous = remaining.flight;
   game.configure([remaining], false);
   assert(!fleet[0].visible && fleet[1].visible && remaining.flight === previous);
   game.configure([], false);
   game.draw(step);
-  assert.equal(draws, 1);
+  assert.equal(draws, 3);
   const { heightAt, ground } = createTerrain();
   const ray = new T.Raycaster();
   const point = new T.Vector3(), down = new T.Vector3(0, -1, 0);

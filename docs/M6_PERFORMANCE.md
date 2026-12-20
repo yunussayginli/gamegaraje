@@ -1,5 +1,36 @@
 # Sky Combat M6 ölçümleri
 
+## M6.8 · 20 Aralık 2026 canlı maç denetimi
+
+[M6.1 son ölçümü](M6_1_AUDIT.md) → son sürüm (`passD`). Windows, Intel UHD Graphics 0x9A60, ANGLE D3D11, başsız Chrome **158.0.8127.109 → 159.0.8154.60**. Ekran 1920×1080, DPR 1, Yüksek, ses kapalı. Aynı GPU kimliği ve senaryo, farklı tarayıcı sürümleri. Tablodaki farkları tek bir değişikliğe bağlamak mümkün değil.
+
+| Pilot | İç çözünürlük | FPS | Ortalama ms | p95 ms | Çizim | Üçgen | Açılış sn | JS MiB |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 1920×1080 | 60,6 → 54,9 | 16,50 → 18,23 | 20,9 → 21,0 | 85 → 81 | 711.196 → 278.090 | 1,05 → 1,82 | 24 → 66 |
+| 4 | 1728×972 | 56,1 → 56,2 | 17,82 → 17,78 | 20,9 → 20,9 | 328 → 173 | 1.383.248 → 566.952 | 0,44 → 0,74 | 34 → 36 |
+| 6 | 1536×864 | 59,1 → 57,9 | 16,92 → 17,29 | 21,0 → 20,9 | 395 → 248 | 1.527.524 → 837.501 | 0,44 → 0,74 | 41 → 46 |
+| 8 | 1440×810 | 55,5 → 46,7 | 18,02 → 21,44 | 27,7 → 27,9 | 327 → 310 | 1.759.920 → 1.063.467 | 0,40 → 0,71 | 35 → 42 |
+
+Sekiz pilotta üçgen sayısı %39,6 azaldı, ortalama FPS %15,9 düştü. Son koşuda CPU `tick` ortalaması 1,02–2,01 ms, GPU sorgusu 11,73–13,65 ms. Bunlar tüm tarayıcının kare süresini kapsamaz. M6.1'de GPU sorgu verisi yok. Yüksek'te 60 FPS doğrulanmadı.
+
+### İki pilotla ayrı profil koşusu
+
+| Profil | İç çözünürlük | FPS | p95 ms | GPU ms | Çizim | Üçgen |
+|---|---|---|---|---|---|---|
+| Düşük | 1306×734 | 84,0 | 20,8 | 5,93 | 59 | 174.194 |
+| Orta | 1594×896 | 63,3 | 20,9 | 9,72 | 85 | 271.297 |
+| Yüksek | 1920×1080 | 46,6 | 27,8 | 14,68 | 82 | 278.634 |
+| Ultra | 2304×1296 | 33,2 | 34,8 | 23,36 | 98 | 360.917 |
+
+Bu GPU'da **Orta** ile başla. Takılmada Düşük'e geç. Orta'nın ortalaması 60'ı geçse de p95 değeri 16,7 ms bütçesini aşıyor. M6.7'nin sabit adımlı matrisini canlı maç sayılarıyla birleştirme.
+
+### Yöntem ve sınırlar
+
+- [24 örnek](M6_8_RESULTS.csv) içinde A/B denetim başlangıcına, C ve `settings` ara düzeltmeye, D ve `presetD` son koda ait. Her seride ayrı Chrome oturumu. A'da 2 ve 4 pilotta 19,3 ve 19,7 FPS, GPU 36,5 ve 34,3 ms görüldü. Sekiz pilotta dört seri 45,4–47,7 FPS verdi. Pilot sayısına göre hızlanma çıkarımı yapılamaz. İlk denemede eksik normal haritası (`ERR_NO_BUFFER_SPACE`) nedeniyle o seri karşılaştırma dışında tutuldu.
+- Tekrar için [M6.1 sırasını](M6_1_AUDIT.md) izle. Yerel HTTP ekran, ayrı HTTPS telefon sayfaları, 2/4/6/8 pilot. Oyunun seçiminden hazır sahneye süreyi ölç. 850 ms sonra görüntü al. Ateş etkinleşince 700 ms bekle ve girdisiz [3,2 sn ölçüm](../tools/profile-sky.js) yap. Lobiye dön, aynı sayfada sıradaki maçı aç. Profiller için yeni oturumda iki pilotla Düşük'ten Ultra'ya yinele. İlk açılış önbellekten etkilenir. Çizim, üçgen, bellek ve doku değerleri son örnektir.
+- GLB ve iki JPEG toplamı 2.456.758 → 3.804.602 bayt. Geçerli koşularda maç başına birer istek. Yüksek'te doku sayısı 13 → 17. Yalnız uçak için paylaşılan üç harita RGBA8 ve mip tahmini 4 → 32 MiB. Toplam VRAM ölçülmedi.
+- Dört ek sesli maçta her seferinde dört Ogg birer kez istendi. Her çıkışta WebGL bağlamı kayboldu, AudioContext kapandı, sahne DOM'dan kalktı. Eski çizici sayaçları 0 geometri ve 1 dokuda kaldı. JS yığını anlık tahmindir. Bu kontrol uzun süreli bellek artışını dışlamaz.
+
 ## M6.7 · Grafik profilleri ve bölünmüş ekran
 
 20 Aralık 2026 · M6.6 (`0b0c204`) → M6.7. Başsız Chrome 159.0.8154.60, Intel UHD Graphics 0x9A60, ANGLE D3D11, ekran 1920×1080, piksel oranı 1. [128 satırlık ölçüm](M6_7_MATRIX.csv) her koşul için FPS, ortalama ve p50/p95/p99 kare süresi, CPU, GPU, çizim, üçgen, parçacık, geometri, doku, JS belleği ve yükleme süresini verir.
