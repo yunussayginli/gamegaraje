@@ -48,6 +48,8 @@ Her faz ve duraklatma değişiminde sunucu `epoch` değerini artırır. Ekran `r
 | [Hızlı Parmak](../public/screen/games/demo-tap.js) · `demo-tap` | `gamepad` | A düğmesiyle puan, HUD etiketi ve sıralama. Analog eksenleri kullanmaz. |
 | [Uçak Savaşı](../public/screen/games/planes/planes.js) · `planes` | `flight` | 2D dünya, hareket ve çizim var. Bot, güçlendirme ve çatışma güncellemeleri eksik. Maç sonu `api.finished` çağrısı yok. |
 | [Sky Combat](SKY_COMBAT.md) · `planes3d` | `flight:planes3d` | [Uçuş](../public/screen/games/sky-combat/flight.mjs) ve [Deathmatch](../public/screen/games/sky-combat/deathmatch.mjs) ekranda aynı 60 Hz saati kullanır. Kameralar iki fizik durumu arasında çizim yapar. |
+| [Bomba Paslama](../public/screen/games/bomb-arena/session.js) · `bomb-pass` | `gamepad` | 2–8 oyuncu (YZ yok), 3D haritada temasla bomba paslama, süre sonunda eleme, son 1 kişi kalana kadar devam. |
+| [Bomba Yakartop](../public/screen/games/bomb-arena/session.js) · `bomb-dodge` | `gamepad` | 2–8 oyuncu (YZ yok), 3D haritada nişan alıp fırlatma, çarpılan yeni ebe olur; ıskalanırsa topa koşup alma veya B tuşuyla 2 sn geri çağırma, son 1 kişi kalana kadar eleme. |
 
 [controller.js](../public/controller/controller.js) içindeki `GGC.registerLayout` düzenleri kaydeder. Varsa `düzen:oyun` kaydı seçilir. Düzen değişiminde `unmount/mount` çalışır. Menü ve sonuçlar `menu` düzenini paylaşır. Oyun sırasında `readInput` 33 ms aralıkla okunur. Değişiklikler, bekleyen RTT ve eski düzenlerde değişmeyen örneklerin yaklaşık %15’i gönderilir.
 

@@ -3,7 +3,17 @@ import { createAssets } from './assets.mjs';
 
 // Her aktif 3D oturum bir WebGL bağlamı ve bir varlık önbelleği kullanır.
 export function open(host, { antialias = true } = {}) {
-  const renderer = new T.WebGLRenderer({ antialias, powerPreference: 'high-performance' });
+  let renderer;
+  try {
+    renderer = new T.WebGLRenderer({ antialias, powerPreference: 'high-performance' });
+  } catch (firstError) {
+    // Yüksek performanslı bağlam açılamazsa varsayılan hafif seçenekle tekrar dene.
+    try {
+      renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'default' });
+    } catch {
+      throw firstError;
+    }
+  }
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.07;
   renderer.shadowMap.enabled = true;
@@ -25,11 +35,13 @@ export function open(host, { antialias = true } = {}) {
   }
 
   function resize(count) {
+    const cw = host.clientWidth || 1;
+    const ch = host.clientHeight || 1;
     const budget = count > 6 ? 0.75 : count > 4 ? 0.8 : count > 2 ? 0.9 : 1;
     const scale = Math.min(pixelRatio, scaleLimit * (window.devicePixelRatio || 1),
-      scaleLimit * budget * 1920 / host.clientWidth, scaleLimit * budget * 1080 / host.clientHeight);
-    const w = Math.max(1, Math.round(host.clientWidth * scale));
-    const h = Math.max(1, Math.round(host.clientHeight * scale));
+      scaleLimit * budget * 1920 / cw, scaleLimit * budget * 1080 / ch);
+    const w = Math.max(1, Math.round(cw * scale));
+    const h = Math.max(1, Math.round(ch * scale));
     if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false);
   }
 
