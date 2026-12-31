@@ -152,7 +152,7 @@ async function main() {
     assert(a.target !== initial && a.target !== a);
     m.sync(players.filter((p) => p !== a.target));
     assert.equal(a.target, null);
-    a.flight.state.y = 2;
+    a.flight.relocate({ y: 2 });
     tick();
     assert.equal(a.deaths, 1);
     assert.equal(a.kills, 0);

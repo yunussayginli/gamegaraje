@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<!-- GameGaraje Mera, 2026. Özgün kurmaca sivil eğitim modeli. SPDX-License-Identifier: ISC (bkz. LICENSE) -->
+<fdm_config name="GameGaraje Mera" version="2.0" release="ALPHA">
+  <metrics>
+    <wingarea unit="M2">16.2</wingarea>
+    <wingspan unit="M">10.8</wingspan>
+    <chord unit="M">1.5</chord>
+    <location name="AERORP" unit="M"><x>0</x><y>0</y><z>0</z></location>
+    <location name="EYEPOINT" unit="M"><x>-0.4</x><y>0</y><z>0.7</z></location>
+    <location name="VRP" unit="M"><x>0</x><y>0</y><z>0</z></location>
+  </metrics>
+  <mass_balance>
+    <ixx unit="KG*M2">1280</ixx>
+    <iyy unit="KG*M2">1790</iyy>
+    <izz unit="KG*M2">2570</izz>
+    <emptywt unit="KG">895</emptywt>
+    <location name="CG" unit="M"><x>0</x><y>0</y><z>0</z></location>
+  </mass_balance>
+  <ground_reactions/>
+  <propulsion>
+    <engine file="mera145">
+      <feed>0</feed>
+      <thruster file="mera72">
+        <location unit="M"><x>-1.8</x><y>0</y><z>0</z></location>
+        <orient unit="DEG"><roll>0</roll><pitch>0</pitch><yaw>0</yaw></orient>
+        <sense>1</sense>
+      </thruster>
+    </engine>
+    <tank type="FUEL">
+      <location unit="M"><x>0</x><y>0</y><z>0</z></location>
+      <capacity unit="LBS">180</capacity>
+      <contents unit="LBS">120</contents>
+    </tank>
+  </propulsion>
+  <system file="mera-controls"/>
+  <aerodynamics>
+    <alphalimits unit="RAD"><min>-0.24</min><max>0.25</max></alphalimits>
+    <axis name="LIFT">
+      <function name="aero/mera/lift">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property>
+          <table>
+            <independentVar lookup="row">aero/alpha-rad</independentVar>
+            <tableData>
+              -1.571  0
+              -0.40  -0.64
+              -0.24  -0.92
+               0      0.235
+               0.25   1.45
+               0.42   0.86
+               1.571  0
+            </tableData>
+          </table>
+        </product>
+      </function>
+    </axis>
+    <axis name="DRAG">
+      <function name="aero/mera/drag">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property>
+          <sum>
+            <value>0.029</value>
+            <product><value>0.054</value><property>aero/cl-squared</property></product>
+            <product><value>0.16</value><property>aero/mag-beta-rad</property></product>
+            <product><value>1.2</value><pow><sin><property>aero/alpha-rad</property></sin><value>2</value></pow></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+    <axis name="SIDE">
+      <function name="aero/mera/side">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property>
+          <sum>
+            <product><value>-0.65</value><property>aero/beta-rad</property></product>
+            <product><value>0.19</value><property>fcs/mera-rudder-rad</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+    <axis name="ROLL">
+      <function name="aero/mera/roll">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/bw-ft</property>
+          <sum>
+            <product><value>-0.085</value><property>aero/beta-rad</property></product>
+            <product><value>-0.51</value><property>aero/bi2vel</property><property>velocities/p-rad_sec</property></product>
+            <product><value>0.16</value><property>fcs/mera-aileron-rad</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+    <axis name="PITCH">
+      <function name="aero/mera/pitch">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/cbarw-ft</property>
+          <sum>
+            <value>0.026</value>
+            <product><value>-0.76</value><property>aero/alpha-rad</property></product>
+            <product><value>-12</value><property>aero/ci2vel</property><property>velocities/q-rad_sec</property></product>
+            <product><value>-1.08</value><property>fcs/mera-elevator-rad</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+    <axis name="YAW">
+      <function name="aero/mera/yaw">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/bw-ft</property>
+          <sum>
+            <product><value>0.115</value><property>aero/beta-rad</property></product>
+            <product><value>-0.21</value><property>aero/bi2vel</property><property>velocities/r-rad_sec</property></product>
+            <product><value>-0.073</value><property>fcs/mera-rudder-rad</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+  </aerodynamics>
+</fdm_config>

@@ -55,9 +55,14 @@ async function main() {
   flight.manual = true;
   for (const [x, z, y, impact] of [[6696, 0, 2800, false], [6699, 0, 2800, true],
     [0, 2370, 4, true], [0, 2370, 8, false], [420, -400, heightAt(420, -400) - 1, true]]) {
-    Object.assign(flight.state, { x, y, z, yaw: -Math.PI/2, speed: 111, pitch: 0, bank: 0 });
+    flight.relocate({ x, y, z, yaw: -Math.PI/2 });
     assert.equal(flight.update(step, heightAt, true), impact);
   }
+  for (const [x, z] of [[0, 2370], [2300, 3070]]) {
+    flight.relocate({ x, z, y: Math.max(0, heightAt(x, z)) + 5.4, bank: 1.3 });
+    assert(flight.update(step, heightAt, true), 'Yatışta kanat teması');
+  }
+  flight.dispose();
 
   for (const n of [2, 4, 6, 8]) {
     const match = new Deathmatch(heightAt, () => {}, { countdown: step, respawn: step, shield: 0 });
@@ -71,7 +76,7 @@ async function main() {
       const s = p.flight.state;
       assert(s.y >= heightAt(s.x, s.z) + 300);
       const life = p.life;
-      Object.assign(s, { x: 420, y: 2000, z: -400 });
+      p.flight.relocate({ x: 420, y: 2000, z: -400 });
       match.tick(++tick * step);
       assert.equal(p.hp, 0);
       assert.equal(p.deaths, 1);

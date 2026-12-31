@@ -3,6 +3,8 @@
   if (document.hidden || document.querySelector('.sky-scene')) throw new Error('Görünür lobide başlat.');
   const { open } = await import('/screen/engine/webgl.mjs');
   const base = '/screen/games/sky-combat/';
+  const { loadDynamics } = await import(base + 'fdm/engine.mjs');
+  await loadDynamics();
   const { makeScene } = await import(base + 'scene.mjs');
   const { presets } = await import(base + 'quality.mjs');
   const next = () => new Promise((resolve) => requestAnimationFrame(resolve));
@@ -48,8 +50,7 @@
           if (scene === 'cloud') Object.assign(f.state, { x, y: 2310, z: 2080, yaw: -.7, pitch: .49 });
           if (combat) Object.assign(f.state, { x, y: 2390, z: 1980, yaw: 0, pitch: 0 });
           Object.assign(f.state, { bank: combat ? .86 : 0, speed: combat ? 166 : 111 });
-          Object.assign(f.previous, f.state);
-          f.resets++;
+          f.relocate({ ...f.state, alpha: 0 });
           p.shield = combat ? 0 : 10;
           p.hp = combat && p.slot % 2 ? 35 : 100;
         }

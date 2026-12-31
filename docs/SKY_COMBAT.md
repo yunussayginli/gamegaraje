@@ -6,7 +6,7 @@ GameGaraje üzerinden aynı odada **1–8 oyuncunun** telefonlarını kumanda, b
 
 [Oturum modülü](../public/screen/games/sky-combat/session.js) mevcut `GG.registerGame` sözleşmesinde `planes3d` kimliğini, `flight` düzenini ve `create(canvas, api, options)` çağrısını kullanır. Eski `planes` bağımsız kalır. Sunucu oda, kimlik ve yetkiyi yönetir. Ekran oturumun ve simülasyonun tek sahibidir. Telefon yalnız girdi yollar ve kişisel geri bildirim alır. [Platform olayları](ARCHITECTURE.md) yeterlidir.
 
-3D açılamazsa M1 kumanda kontrolü bağlı pilotları gösterir. İlk geçerli HIZ sinyali ilgili satırı günceller ve telefona bir kez bildirim yollar. Kopuşta doğrulama sıfırlanır.
+[JSBSim uçuşu](FLIGHT_DYNAMICS.md) her pilot için ayrı bir örnekte çalışır. 3D veya uçuş motoru açılamazsa yalnız M1 kumanda kontrolü çalışır. İlk geçerli HIZ sinyali ilgili satırı günceller ve telefona bir kez bildirim yollar. Kopuşta doğrulama sıfırlanır.
 
 ## Ürün hedefleri
 
@@ -80,7 +80,7 @@ Bölünmüş ekranda canlı uçaklar tek motor sesi oluşturur. Tek kamerada izl
 
 ### Uçak ve vadi
 
-[Kırlangıç Mk II](ASSET_LICENSES.md) yaklaşık 11,7 m açıklığa ve 17,72 m uzunluğa sahiptir. Kanatçıklar yatışla, yatay kuyruk yunuslamayla, dümenler son iki fizik adımının yön farkıyla ve flaplar hızla hareket eder. Kanat ve kuyruk bantları pilot rengini taşır. Uzakta tek çizimlik sabit modele ve mevcut ekran göstergelerine geçilir. Ayrıntı eşiği tek kamerada temel mesafenin %60'ı, 2–4 kamerada %43'ü, 5–8 kamerada %32'sidir. Alt sınır 75 metredir.
+[Kırlangıç Mk II](ASSET_LICENSES.md) yaklaşık 11,7 m açıklığa ve 17,72 m uzunluğa sahiptir. Kanatçıklar ve dümenler uçuş yardımcısının JSBSim'e gönderdiği yüzey komutlarını izler. Flaplar hızla hareket eder. Kanat ve kuyruk bantları pilot rengini taşır. Uzakta tek çizimlik sabit modele ve mevcut ekran göstergelerine geçilir. Ayrıntı eşiği tek kamerada temel mesafenin %60'ı, 2–4 kamerada %43'ü, 5–8 kamerada %32'sidir. Alt sınır 75 metredir.
 
 Mountain Valley'de başlangıç bölgesinden batıya uçunca akarsu adalı göle açılır. Kuzeydeki ikiz zirveler ve orman geçitleri yön bulmayı kolaylaştırır. Sınır yarıçapı 6700 m, tavan 2800 m. Su seviyesi 0 m. [Arazi testi](../tests/sky-valley.test.js) karo kenarlarını, kamerayı ve yeniden doğuşları denetler.
 
@@ -90,9 +90,9 @@ Ana model yüklenemezse M2 modeli kullanılır. Kaya dokuları açılamazsa araz
 
 1. `npm start` ile sunucuyu başlat. Ekranda `http://localhost:3000` adresini aç.
 2. QR ile tek telefon bağla. Sky Combat’ı seçip başlat. Uçuş tam ekranda açılmalı.
-3. Joystick’i yukarı sürükleyerek tırman, sağa veya sola yatırarak dön. Gazı değiştir ve **HIZ** tuşuna bas. Hız ve irtifayı pilot kartından izle.
+3. Joystick’i yukarı sürükleyerek tırman, sağa veya sola yatırarak dön. Gazı değiştir ve **HIZ** tuşuna bas. Hız ve irtifayı pilot kartından izle. Hızlı makas için tam sağdan tam sola geç. 252 km/sa üzerinde açık alanda **Sol tono** ve **Sağ tono** düğmelerini ayrı ayrı dene. [Manevra ölçümleri](FLIGHT_DYNAMICS.md#keskin-dönüş-ve-tono--21-aralık-2026) uçuş koşullarını verir.
 4. Aynı telefonda **Jiroskop** seç. Telefonu rahat tutup **Ortala** ile merkezi ayarla. Ekranı iki yatay yönde de dene. İzin reddinde veya 1,5 saniye geçerli veri gelmediğinde joystick açılmalı.
-5. Gazı azaltarak düşük hız uyarısını, ardından artırarak toparlanmayı dene. Araziye temas eden uçak güvenli rotaya döner. Tekrar kumanda vermeden önce kısa kurtarma süresini bekle.
+5. Açık alanda gazı kesip yatışlı tırmanış dene. Hız düşünce yardımcının yatış talebini azaltmasını izle. Tutunma uyarısı yüksek hücum açısında çıkar. Kumandayı ortalayıp gaz ver. Tek kişilik uçuşta temastan sonra güvenli rotaya dönmeyi bekle.
 6. Uçuş sırasında ikinci telefonu bağla. Her numara ve renk bir kamerayla eşleşmeli. Zıt yönlere dönüp ayrı gaz ver. **V** ile ilk pilotun kamerası ve kişisel görünümler arasında geçiş yap. **F3** ile ölçümleri aç.
 7. Sağ üstteki **☰** menüsünden **Sesi aç** ve gerekirse **Efektler · Az** seç. Geri sayım ve koruma bitince **ATEŞ** tuşunu basılı tut. Isıyı, isabeti, can kaybını, eleme puanını ve yeniden doğuşu kontrol et. Uygulama değiştirildiğinde ateş kesilmeli.
 8. **Hedef** ile seçim yap. **KİLİTLİ** göstergesinde **Füze** düğmesine dokun. Karşı telefonda uyarıyı ve **Fişek** ile korunmayı doğrula. Sayaçları ve mühimmatın yenilenmesini izle.

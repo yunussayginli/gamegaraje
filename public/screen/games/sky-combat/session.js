@@ -102,6 +102,7 @@
       try {
         const [engine, preview] = await Promise.all([
           this.api.engine.load(), import('./preview.mjs'),
+          import('./fdm/engine.mjs').then((fdm) => fdm.loadDynamics()),
         ]);
         if (this.phase === 'closed') return;
         this.preview = preview.openPreview(this, engine);
@@ -118,11 +119,30 @@
       this.preview?.dispose();
       this.preview = null;
       this.panel.classList.remove('is-ready');
-      this.stage.textContent = 'MOUNTAIN VALLEY  /  3D ÖNİZLEME AÇILAMADI';
-      this.hint.textContent = 'WebGL veya sahne kaynağı kullanılamıyor. Kumanda testi çalışmaya devam ediyor.';
+      const flightError = error?.code === 'FDM_LOAD';
+      this.stage.textContent = flightError ? 'MOUNTAIN VALLEY  /  UÇUŞ MOTORU YÜKLENEMEDİ'
+        : 'MOUNTAIN VALLEY  /  3D ÖNİZLEME AÇILAMADI';
+      this.hint.textContent = flightError
+        ? 'JSBSim yüklenemedi. Bağlantıyı kontrol edip tekrar dene. Hata sürerse oyun sunucusunun güncel sürümle çalıştığını kontrol et.'
+        : 'WebGL veya sahne kaynağı kullanılamıyor. Kumanda testi çalışmaya devam ediyor.';
+      const actions = element('div', 'sky-recovery');
+      if (flightError) {
+        const retry = element('button', 'btn', 'Tekrar dene');
+        retry.onclick = () => {
+          if (!this.failed || this.phase === 'closed' || retry.disabled) return;
+          retry.disabled = true;
+          actions.remove();
+          this.failed = false;
+          this.stage.textContent = 'MOUNTAIN VALLEY  /  SAHNE YÜKLENİYOR';
+          this.hint.textContent = 'Uçuş motoru yeniden yükleniyor…';
+          this.loadPreview();
+        };
+        actions.append(retry);
+      }
       const back = element('button', 'btn', 'Lobiye dön');
       back.onclick = () => this.api.returnToLobby();
-      this.panel.append(back);
+      actions.append(back);
+      this.panel.append(actions);
     }
 
     onInput(id, input) {

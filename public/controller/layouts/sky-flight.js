@@ -22,6 +22,10 @@
           </div>
           <p class="sky-message" role="status"></p>
           <button type="button" class="small sky-center">Ortala</button>
+          <div class="sky-tonneau">
+            <button type="button" class="small" data-tonneau="-1">↶ Sol tono</button>
+            <button type="button" class="small" data-tonneau="1">Sağ tono ↷</button>
+          </div>
           <button type="button" class="flight-btn boost display">HIZ</button>
         </div>
         <div class="sky-gas">
@@ -61,6 +65,22 @@
     let roll = 0, pitch = 0, attempt = 0, received = 0, ready = false;
     const pad = get('.sky-pad'), actions = get('.sky-actions'), alert = get('.sky-alert');
     let life = 0, enabled = false, held = 0;
+    let tonneau = 0, rollUntil = 0;
+    const rolls = [-1, 1].map((direction) => {
+      const button = get('[data-tonneau="' + direction + '"]');
+      const trigger = () => {
+        if (life && !enabled) return;
+        // Bir yenileme aralığını kapsa. Ekran yalnız ilk örneği tetikler.
+        tonneau = direction;
+        rollUntil = performance.now() + 220;
+      };
+      // Çubuk başka bir parmakla basılıyken de çalışır.
+      listen(button, 'pointerdown', trigger);
+      listen(button, 'click', (event) => {
+        if (event.detail === 0) trigger();
+      });
+      return button;
+    });
     const buttons = [1, 2, 4, 8].map((key) => {
       const el = get('[data-key="' + key + '"]');
       const state = { el, key, pointer: null, until: 0 };
@@ -92,6 +112,7 @@
 
     function resetInput() {
       held = 0;
+      rollUntil = 0;
       for (const b of buttons) {
         b.pointer = null;
         b.until = 0;
@@ -247,6 +268,7 @@
         flare.el.textContent = 'Fişek ×' + c.flares + (c.fc ? ' · ' + c.fc + ' sn' : '');
         target.el.textContent = c.target ? 'Hedef #' + c.target : 'Hedef';
         for (const b of buttons) b.el.disabled = !enabled;
+        for (const button of rolls) button.disabled = !enabled;
       },
       readInput() {
         if (tilt) {
@@ -259,6 +281,7 @@
           }
         }
         const input = { roll, pitch, throttle: gas.valueAsNumber / 100, boost: boostId === null ? 0 : 1 };
+        if (performance.now() < rollUntil) input.tonneau = tonneau;
         if (life) {
           input.life = life;
           input.keys = held;

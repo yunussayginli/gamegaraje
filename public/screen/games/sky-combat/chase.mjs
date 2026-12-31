@@ -6,6 +6,9 @@ export function chaseCamera(points) {
   const camera = new T.PerspectiveCamera(59, 1, .4, 16000);
   const orientation = new T.Euler(0, 0, 0, 'YXZ');
   const follow = new T.Quaternion(), heading = new T.Quaternion();
+  // Dik yatışta ve ters uçuşta aşağıdaki kanatla kuyruk için de yer bırak.
+  const arm = points.Chase.clone();
+  arm.z = Math.max(26, arm.z);
   const focus = new T.Vector3();
   let previous = -1, distance = 0, roll = 0, entry = 0, power = 0;
 
@@ -21,18 +24,18 @@ export function chaseCamera(points) {
     }
     entry = calm ? 0 : Math.max(0, entry-dt*1.4);
     power = calm ? 0 : lerp(power, boost ? 1 : 0, 1-Math.exp(-6*dt));
-    const base = Math.max(points.Chase.z, 25/aspect);
+    const base = Math.max(arm.z, 25/aspect);
     const pull = dead ? Math.max(base, calm ? 58 : 85) : base + power*1.45;
     distance = reset || (calm && !dead) ? pull : lerp(distance, pull, 1-Math.exp(-(dead ? 3.6 : 10)*dt));
-    const framing = (distance + 8*smoothstep(entry, 0, 1)) / points.Chase.z;
+    const framing = (distance + 8*smoothstep(entry, 0, 1)) / arm.z;
     orientation.set(plane.rotation.x*.87, plane.rotation.y, 0);
     heading.setFromEuler(orientation);
     // Sadece yönü yumuşat. İleri hız ve düşük FPS takip mesafesini değiştirmez.
     if (reset || calm) follow.copy(heading);
     else follow.slerp(heading, 1-Math.exp(-14*dt));
-    camera.position.copy(points.Chase).multiplyScalar(framing).applyQuaternion(follow).add(plane.position);
+    camera.position.copy(arm).multiplyScalar(framing).applyQuaternion(follow).add(plane.position);
     focus.copy(points.Focus);
-    focus.y *= framing;
+    focus.y = Math.min(focus.y, 3) * framing;
     focus.applyQuaternion(follow).add(plane.position);
     if (!calm && !dead) {
       const kick = clamp((pilot.hurt || 0)/.35, 0, 1)**2;
@@ -41,7 +44,8 @@ export function chaseCamera(points) {
     }
     clearCamera(plane.position, camera.position);
     camera.lookAt(focus);
-    roll = calm ? 0 : lerp(roll, dead ? 0 : plane.rotation.z*.094, 1-Math.exp(-6*dt));
+    // Ters uçuşta ±π geçişi kamerayı karşı tarafa savurmasın.
+    roll = calm ? 0 : lerp(roll, dead ? 0 : Math.sin(plane.rotation.z)*.094, 1-Math.exp(-6*dt));
     camera.rotateZ(roll);
     const goal = dead ? 59 : 56.65 + speed*6.7 + power*3.6;
     const fov = calm ? 59 : reset ? goal : lerp(camera.fov, goal, 1-Math.exp(-4.5*dt));

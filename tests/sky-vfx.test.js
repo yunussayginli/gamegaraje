@@ -66,7 +66,7 @@ async function run() {
   plane.position.set(2600, 1200, -1600);
   follow();
   const entry = camera.position.z - plane.position.z;
-  assert(entry > 30 && entry < 32 && camera.position.x > 2599);
+  assert(entry > 33 && entry < 35 && camera.position.x > 2599);
   for (let i = 0; i < 55; i++) follow();
   assert(camera.position.z - plane.position.z < entry);
   follow(false, (from, to) => {

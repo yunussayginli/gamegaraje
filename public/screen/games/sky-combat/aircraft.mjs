@@ -1,5 +1,4 @@
 import * as T from 'three';
-import { step } from './flight.mjs';
 
 // Tek yüzey seti tüm uçaklarda ortaktır. ORM kanalları gölge, pürüz ve metal oranıdır.
 export function coat(model) {
@@ -113,15 +112,14 @@ export function aircraft(model) {
       exhaust.emissiveIntensity = .24 + thrust * 2.4 + boost * (2.55 + .28 * Math.sin(time * 37));
       exhaust.emissive.setRGB(1 - .79*boost, .23 + .21*boost, .045 + .95*boost);
     }
-    // Ayrı sapma ekseni yok. Son iki fizik örneği dönüş yönünü verir.
-    const turn = T.MathUtils.clamp((flight.previous.yaw - flight.state.yaw) / step, -1, 1);
+    const { aileron, elevator, rudder } = flight.controls;
     for (const h of hinges) {
       const name = h.mesh.name;
       let target;
-      if (name.startsWith('Rudder')) target = turn * .32;
+      if (name.startsWith('Rudder')) target = rudder * .35;
       else if (name.startsWith('Flap')) target = T.MathUtils.clamp((96 - flight.state.speed) / 50, 0, 1) * .32;
-      else if (name.startsWith('Elevator')) target = -flight.pitch * .31;
-      else target = (name.endsWith('L') ? 1 : -1) * flight.roll * .35;
+      else if (name.startsWith('Elevator')) target = elevator * .32;
+      else target = (name.endsWith('L') ? 1 : -1) * aileron * .45;
       h.angle += (target - h.angle) * ease;
       h.mesh.quaternion.setFromAxisAngle(h.axis, h.angle);
     }

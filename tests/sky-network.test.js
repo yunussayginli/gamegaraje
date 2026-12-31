@@ -98,12 +98,15 @@ async function main() {
     received.length = 0;
     input(phones[2], epoch, 21, { keys: 16, life: 1 });
     input(phones[2], epoch, 22, { keys: 2, life: -3 });
+    input(phones[3], epoch, 2, { tonneau: 2 });
+    input(phones[4], epoch, 2, { tonneau: '1' });
     await sleep(45);
     assert.equal(received.length, 0);
-    input(phones[2], epoch, 23, { keys: 5, life: 2, damage: 900, score: 20, ammo: 33, id: 1 });
+    input(phones[2], epoch, 23, { keys: 5, life: 2, tonneau: -1, damage: 900, score: 20, ammo: 33, id: 1 });
     await sleep(80);
     assert.equal(received.length, 1);
     const sample = received[0];
+    assert.equal(sample.tonneau, -1);
     assert.deepEqual([sample.id, sample.keys, sample.life], [members[2].player.id, 5, 2]);
     assert(!('damage' in sample || 'score' in sample || 'ammo' in sample));
     received.length = 0;

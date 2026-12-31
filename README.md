@@ -1,17 +1,17 @@
 # GameGaraje 🎮
 
 AirConsole tarzı yerel oyun platformu: oyun **bilgisayarın tarayıcısında** çalışır, **telefonlar kumanda** olur (eğme/jiroskop, dokunmatik direksiyon, sanal analog gamepad).
-Mevcut oyunlar: **Araba Yarışı** (en fazla 8 oyuncu, 3 tur) ve **Hızlı Parmak** (`demo-tap`, 10 sn basma yarışı).
+**Sky Combat** 1–8 oyuncuyla çalışır. Tek pilot test uçuşu yapar, ikinci pilotla karşılaşma başlar. Diğer oyunlar arasında **Araba Yarışı** ve **Hızlı Parmak** bulunur.
 
 ## Kurulum
 
-1. [Node.js](https://nodejs.org) 18 veya üstünü kur.
+1. [Node.js](https://nodejs.org) 20 veya üstünü kur. [Sky Combat uçuş motoru](docs/FLIGHT_DYNAMICS.md) Node 22.16 ile test edildi.
 2. Bu klasörde:
    ```
    npm install
    npm start
    ```
-   (Windows'ta `baslat.bat`'a çift tıklaman da yeterli.)
+   Windows'ta yerel oyun için `baslat.bat` kullanılabilir. JSBSim'i dağıtmadan önce `npm run flight:sources` ile [iki kaynak arşivini](docs/ASSET_LICENSES.md) de hazırla.
 3. Bilgisayarda `http://localhost:3000` aç → TV'ye yansıtıp tam ekran yap (F11).
 4. Telefonlar **aynı Wi-Fi'ye** bağlanıp ekrandaki QR kodu okutur.
    - İlk seferde "Bağlantı güvenli değil" uyarısı çıkar → **Gelişmiş → Devam et** (iPhone: *Ayrıntıları Göster → Web sitesini ziyaret et*).

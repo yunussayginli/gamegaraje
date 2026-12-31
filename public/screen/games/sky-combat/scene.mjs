@@ -32,6 +32,8 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
   let nextPhone = 0;
   const fleet = [];
   const anchor = new T.Vector3();
+  const orientation = new T.Quaternion();
+  const owners = new Set();
   const clock = new FlightClock();
   let views = [], pilots = [], nextReadout = 0;
   let level = 2;
@@ -52,6 +54,9 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
 
   function configure(roster, divided, all = roster) {
     pilots = roster;
+    for (const pilot of owners) {
+      if (!all.includes(pilot)) release(pilot);
+    }
     overlay.replaceChildren();
     for (const item of fleet) item.plane.visible = false;
     for (const pilot of pilots) {
@@ -59,6 +64,7 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
       plane.visible = true;
       paint.color.set(pilot.color);
       if (!pilot.flight) pilot.flight = new Flight(pilot.slot, clock.time);
+      owners.add(pilot);
       if (pilot.pending) {
         const age = 0.65 - (pilot.expires - performance.now()) / 1000;
         pilot.flight.input({ ...pilot.pending, age: Math.max(0, age) });
@@ -133,8 +139,8 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
       fleet[pilot.slot].thrust = fleet[pilot.slot].animate(pilot.flight, delta, clock.time);
       const { previous: a, state: b, notice, manual } = pilot.flight;
       plane.position.set(lerp(a.x, b.x, alpha), lerp(a.y, b.y, alpha), lerp(a.z, b.z, alpha));
-      plane.rotation.set(lerp(a.pitch, b.pitch, alpha), lerp(a.yaw, b.yaw, alpha),
-        -lerp(a.bank, b.bank, alpha), 'YXZ');
+      plane.rotation.order = 'YXZ';
+      plane.quaternion.set(a.qx, a.qy, a.qz, a.qw).slerp(orientation.set(b.qx, b.qy, b.qz, b.qw), alpha);
       if (clock.time >= nextReadout) {
         const text = notice || (manual ? Math.round(b.speed * 3.6) + ' km/sa · ' + Math.round(b.y) + ' m' : 'Otomatik rota');
         if (pilot.status.textContent !== text) pilot.status.textContent = text;
@@ -157,5 +163,15 @@ export function makeScene(engine, model, overlay, api, controls, textures) {
     engine.render(views, valley.prepare);
     for (const view of views) view.hud.project(view.camera);
   }
-  return { configure, draw, match, quality, pauseAudio: fx.audio.pause, get particles() { return fx.count; }, dispose: fx.dispose };
+  function release(pilot) {
+    pilot.flight.dispose();
+    pilot.flight = null;
+    owners.delete(pilot);
+  }
+
+  function dispose() {
+    for (const pilot of owners) release(pilot);
+    fx.dispose();
+  }
+  return { configure, draw, match, quality, pauseAudio: fx.audio.pause, get particles() { return fx.count; }, dispose };
 }

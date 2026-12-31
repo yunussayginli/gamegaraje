@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FDM.0 · Mera</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { font: 16px/1.5 system-ui; color: #132e3b; background: #f4f7f9; max-width: 960px; margin: 3vh auto; padding: 0 16px }
+    h1 { font-size: 1.6rem; margin: 0 }
+    fieldset { border: 0; padding: 0; margin: 12px 0 }
+    button { padding: 8px 12px; margin: 2px; font: inherit; cursor: pointer }
+    #axes, dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(204px,1fr)); gap: 8px }
+    label, dl div { padding: 8px 12px; background: white; border: 1px solid #d4e2eb; border-radius: 6px }
+    input { width: 100%; margin: 0; accent-color: #006458 }
+    #status { color: #006458; font-weight: 650 }
+    #error { color: #972006 }
+    output { float: right }
+    dd, output { margin: 0; font: bold 17px/1.5 monospace }
+    pre { overflow: auto }
+  </style>
+</head>
+<body>
+  <h1>Mera · Uçuş dinamiği deneyi</h1>
+  <div>JSBSim 1.2.4 · WebAssembly · Worker · 60 Hz</div>
+  <p><span id="status">Motor yükleniyor…</span> <span id="timing"></span></p>
+  <div id="error" role="alert"></div>
+  <fieldset disabled>
+    <button id="start">Başlat</button>
+    <button id="stop">Durdur</button>
+    <button id="reset">Sıfırla</button>
+    <button id="bench">Sıfırla ve ölç</button>
+    <p>Yüzey komutları −1 ile 1 arasında. Negatif irtifa dümeni burnu kaldırır.</p>
+    <div id="axes">
+      <label>Kanatçık <output></output><input id="roll" type="range" min="-1" max="1" step=".01" value="0"></label>
+      <label>İrtifa dümeni <output></output><input id="pitch" type="range" min="-1" max="1" step=".01" value="0"></label>
+      <label>Yön dümeni <output></output><input id="yaw" type="range" min="-1" max="1" step=".01" value="0"></label>
+      <label>Gaz <output></output><input id="throttle" type="range" min="0" max="1" step=".01" value=".65"></label>
+    </div>
+  </fieldset>
+  <pre id="results"></pre>
+  <dl></dl>
+  <small>Yalnızca deney amaçlı kurmaca model · <a href="data/LICENSE">Mera ISC</a> ·
+    <a href="/.fdm/dist/LGPL-2.1.txt">JSBSim LGPL</a> · <a href="/.fdm/dist/GeographicLib.txt">GeographicLib</a> ·
+    <a href="/.fdm/dist/Expat.txt">Expat</a> · <a href="/.fdm/dist/Emscripten.txt">Emscripten</a></small>
+  <script type="module" src="page.mjs"></script>
+</body>
+</html>

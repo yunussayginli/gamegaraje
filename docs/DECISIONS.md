@@ -1,5 +1,16 @@
 # 3D entegrasyonu için kararlar ve öneriler
 
+**31 Aralık 2026 · FDM.0**
+
+- Kaynaktan derlenen [deney](FLIGHT_DYNAMICS.md#fdm0--kaynaktan-wasm-deneyi) ayrı bir yerel sunucuda çalışır. Sabit sürüm Windows referansıyla karşılaştırılabildi. Mevcut Swift paketi ve üretim rotaları korundu.
+- Sabit özellik listesi ve açık nesne ömrü için sınırlı Embind köprüsü seçildi. Tek Worker bütün örnekleri sırayla ilerletir. Her yürütücünün kendi integratörü ve kumandası vardır. Ortak MEMFS, XML indirmelerini ve modül yüklemesini tekrarlamaz. Bu ölçüm oyun mimarisini değiştirmek için kullanılmadı.
+
+**21 Aralık 2026 · Sky Combat uçuş motoru**
+
+- [JSBSim](FLIGHT_DYNAMICS.md) uçuşu tüm modlarda tek başına ilerletir. Sabit adım, maç saati ve yetki ortak ekranda kalır. Sunucuya ikinci bir fizik döngüsü ve yeni ağ mesajı eklenmedi. İzole deneme Worker kullanır. Sekiz uçakta ölçülen tarayıcı adımı iletişim ve sıra gecikmesinden küçük olduğu için maçta hasar ve hedefleme aynı adımın sonucunu doğrudan okur.
+- Her pilotun ayrı yürütücüsü vardır. Tek WASM modülü ve uçak tanımı paylaşılır. Doğuşta yürütücüyü yenilemek itki, açısal hız ve çok adımlı integratör geçmişini temizler. Geçici kopuşta örnek korunur. Kalıcı çıkışta serbest bırakılır.
+- Genel spor uçağı verisinden kurmaca bir model kuruldu. Yardımcı, hız ve hücum açısına göre yüzey komutlarını sınırlar. Sınır ve arazi sorguları oyun katmanında kalır. Motor açılamazsa oturum mevcut kumanda kontrolüne döner.
+
 **20 Aralık 2026 · M6.8 gösterge eşzamanlaması**
 
 - Uçak görünürlüğü değiştiğinde skor, uyarı ve canı aynı karede yenile. Ekran ile telefonun normal 10 Hz güncelleme döngüsünü koru. Lobi katılım bildirimini oyun başlarken kaldır, oyun içi bağlantı uyarılarını koru.
@@ -85,7 +96,7 @@
 
 ## 3. Fizik gereksinimini oyun belirlesin
 
-Sky Combat’ta ilk seçenek sabit adımlı arcade hareketi ve basit geometrik çarpışma sorguları. [Rapier 3D](https://rapier.rs/docs/user_guides/javascript/getting_started_js/) karmaşık temaslar ve katı cisimler için aday. `@dimforge/rapier3d-compat` gömülü WASM ve asenkron başlatma getirir. Aynı sahnede yükleme süresi, simülasyon adım maliyeti ve çarpışma tutarlılığını karşılaştır. Gerekirse motorun isteğe bağlı fizik hizmeti olarak yükle. Faz taslağındaki tüm oyunlar için zorunlu fizik bağımlılığını bu ölçüme kadar ertele.
+Sky Combat'ın ilk arcade hareketi kaldırıldı. [Rapier 3D](https://rapier.rs/docs/user_guides/javascript/getting_started_js/) karmaşık temaslar ve katı cisimler gerektiren diğer oyunlar için aday. Ortak bir bağımlılık eklemeden önce aynı sahnede yükleme süresini, simülasyon adım maliyetini ve çarpışma tutarlılığını karşılaştır.
 
 ## 4. Sky Combat oturumu
 

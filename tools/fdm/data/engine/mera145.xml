@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!-- GameGaraje Mera, 2026. Özgün kurmaca sivil eğitim modeli. SPDX-License-Identifier: ISC (bkz. LICENSE) -->
+<piston_engine name="Mera 145">
+  <minmp unit="INHG">9</minmp>
+  <maxmp unit="INHG">29</maxmp>
+  <displacement unit="IN3">300</displacement>
+  <maxhp>145</maxhp>
+  <cycles>4</cycles>
+  <idlerpm>650</idlerpm>
+  <maxrpm>2600</maxrpm>
+  <minthrottle>0.08</minthrottle>
+  <maxthrottle>1</maxthrottle>
+</piston_engine>

@@ -1,0 +1,14 @@
+Sky Combat · JSBSim
+JSBSim-Team ve katkıcıları, GNU LGPL 2.1. Garanti verilmez.
+Kaynak, değişiklik ve derleme dosyaları
+/screen/vendor/jsbsim/COPYING.txt
+/screen/vendor/jsbsim/jsbsim.tar.gz
+/screen/vendor/jsbsim/binding.tar.gz
+
+https://github.com/JSBSim-Team/jsbsim/tree/1a2e114d79af2430db02a4f7a4a85328cdc5d403
+https://github.com/0x62/jsbsim-wasm/tree/6c09d246ac31a6aa6643608c611a5cdb24231d44
+@0x62/jsbsim-wasm 1.2.4-beta.4 · Benedict Lewis
+WASM ve uyumluluk yaması LGPL 2.1, sarmalayıcı lisansı MIT.txt.
+Oyun kitaplığın değiştirilmesine ve değişikliklerde hata ayıklama için tersine mühendisliğe izin verir.
+WASM ile yükleyici HTTP üzerinden ayrı yüklenir. Uyumlu sürümle değiştirilebilir.
+Dağıtıcı, ikili dosyaların yanında her iki kaynak arşivini de sunmalıdır.

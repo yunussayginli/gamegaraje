@@ -2,7 +2,7 @@
 
 ## Çalıştırma
 
-[package.json](../package.json) ve [server.js](../server.js) tek bir Node.js/CommonJS uygulaması tanımlar. Express 5, Socket.IO 4, `qrcode`, `selfsigned` ve ekran için `three` çalışma bağımlılıklarıdır. `socket.io-client` geliştirme bağımlılığıdır.
+[package.json](../package.json) ve [server.js](../server.js) tek bir Node.js/CommonJS uygulaması tanımlar. Express 5, Socket.IO 4, `qrcode`, `selfsigned`, ekran için `three` ve Sky Combat için [JSBSim WASM](FLIGHT_DYNAMICS.md) çalışma bağımlılıklarıdır. `socket.io-client` geliştirme bağımlılığıdır.
 
 | İş | Mevcut komut veya adres |
 |---|---|
@@ -51,7 +51,7 @@ Her faz ve duraklatma değişiminde sunucu `epoch` değerini artırır. Ekran `r
 
 [controller.js](../public/controller/controller.js) içindeki `GGC.registerLayout` düzenleri kaydeder. Varsa `düzen:oyun` kaydı seçilir. Düzen değişiminde `unmount/mount` çalışır. Menü ve sonuçlar `menu` düzenini paylaşır. Oyun sırasında `readInput` 33 ms aralıkla okunur. Değişiklikler, bekleyen RTT ve eski düzenlerde değişmeyen örneklerin yaklaşık %15’i gönderilir.
 
-[Sky Combat kumandası](../public/controller/layouts/sky-flight.js) değişmeyen girdiyi yaklaşık 165 ms’de bir tazeler. Sunucu `roll/pitch` değerlerini −1…1, `throttle` değerini 0…1 ile sınırlar. `boost` 0 veya 1’dir. Sırasız ve geçersiz girdileri eler, 8 ms içinde pilot başına son örneği yalnız oda ekranına `flight:inputs {epoch, samples}` olarak yollar. Ağda geçen süre dahil 650 ms dolunca yön nötrlenir, HIZ kesilir ve gaz seyir değerine döner. Kopuş ve duraklatma girdiyi hemen sıfırlar.
+[Sky Combat kumandası](../public/controller/layouts/sky-flight.js) değişmeyen girdiyi yaklaşık 165 ms’de bir tazeler. Sunucu `roll/pitch` değerlerini −1…1, `throttle` değerini 0…1 ile sınırlar. `boost` 0 veya 1’dir. İsteğe bağlı `tonneau` yalnız −1 (sol) veya 1 (sağ) kabul eder. Kumanda 220 ms boyunca yönü yineler, ekran ilk basışı işler. Sırasız ve geçersiz girdileri eler, 8 ms içinde pilot başına son örneği yalnız oda ekranına `flight:inputs {epoch, samples}` olarak yollar. Ağda geçen süre dahil 650 ms dolunca yön nötrlenir, HIZ kesilir ve gaz seyir değerine döner. Kopuş ve duraklatma girdiyi hemen sıfırlar.
 
 Deathmatch’te ekrandan telefona yalnız değişen kişisel `hud:update.combat` verisi en fazla 10 Hz ile gider. Telefon `life` doğuş numarası ve `keys` düğme maskesiyle yanıt verir (1 ateş, 2 füze, 4 fişek, 8 hedef). Sunucu yalnız izin verilen alanları iletir. Ekran doğuş, süre, hedef, mühimmat ve hasar kurallarını denetler. Maç sonunda `api.finished` sonuçları mevcut platforma aktarır.
 

@@ -55,16 +55,24 @@ async function main() {
   short.input({ ...neutral, boost: 1 });
   short.input(neutral);
   short.update(step, flat);
-  assert(short.manual && short.state.speed > 111);
+  assert(short.manual && short.state.thrust > 928*4.4483);
   const slow = fly({ throttle: 0 }, 12);
-  assert(slow.stalled && slow.state.pitch < 0);
-  for (let i = 1; i <= 240; i++) {
+  assert(!slow.stalled && slow.state.speed < 100);
+  slow.relocate({ speed: 45, alpha: .3 });
+  slow.update(12, flat);
+  assert(slow.stalled);
+  for (let i = 1; i <= 360; i++) {
     slow.input({ ...neutral, throttle: 1 });
     slow.update(12 + i * step, flat);
   }
-  assert(!slow.stalled && slow.state.speed > 75);
+  assert(!slow.stalled && slow.state.speed > 55 && slow.state.alpha < .15);
 
   const { heightAt } = createTerrain();
+  const solo = new Flight(0);
+  for (let i = 1; i <= 180*60; i++) solo.update(i*step, heightAt);
+  assert(!solo.manual && !solo.resets);
+  assert(Math.abs(solo.dynamics.exec.GetSimTime() - 180) < 1e-8);
+  solo.dispose();
   const contact = fly({ pitch: -1 }, 22, heightAt);
   assert.equal(contact.resets, 1);
   assert(!contact.manual && contact.notice.includes('Temas'));

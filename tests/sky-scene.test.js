@@ -8,6 +8,7 @@ async function testScene() {
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   const { layout, makeScene } = await import('../public/screen/games/sky-combat/scene.mjs');
   const { aircraft, sockets } = await import('../public/screen/games/sky-combat/aircraft.mjs');
+  const { chaseCamera } = await import('../public/screen/games/sky-combat/chase.mjs');
   const { radius, route, step } = await import('../public/screen/games/sky-combat/flight.mjs');
   const { createTerrain } = await import('../public/screen/games/sky-combat/valley.mjs');
 
@@ -29,13 +30,28 @@ async function testScene() {
   assert(anchors.Chase.z > 15 && anchors.Focus.z < 0 && anchors.Flash.z < 0);
   assert(anchors.TipL.x < -5 && anchors.TipR.x > 5);
   assert(anchors.JetL.x < 0 && anchors.JetR.x > 0 && anchors.JetR.z > 8);
+  // Gerçek modelin uç noktaları tono boyunca 16:9 ve çift oyuncu kadrajında kalmalı.
+  const preview = new T.Group(), corner = new T.Vector3();
+  const pilot = { hp: 100, flight: { resets: 0, state: { speed: 111 } } };
+  for (const aspect of [16/9, 8/9]) {
+    const chase = chaseCamera(anchors);
+    for (let i = 0; i <= 120; i++) {
+      preview.rotation.set(0, 0, -i*Math.PI/60, 'YXZ');
+      chase.update(pilot, preview, aspect, step, i*step, false, () => {});
+      chase.camera.updateMatrixWorld();
+      for (const point of [anchors.TipL, anchors.TipR, anchors.JetL, anchors.JetR]) {
+        corner.copy(point).applyQuaternion(preview.quaternion).project(chase.camera);
+        assert(Math.abs(corner.x) < 1 && Math.abs(corner.y) < 1);
+      }
+    }
+  }
   const bounds = new T.Box3().setFromObject(scene, true);
   assert(bounds.containsPoint(new T.Vector3()) && Math.abs(bounds.min.z + bounds.max.z) < 1);
   const canopy = new T.Box3().setFromObject(scene.getObjectByName('Glass'), true);
   assert(canopy.max.z < 0 && canopy.min.y > 0);
   const probe = aircraft(scene);
   const input = Object.freeze({
-    roll: .6, pitch: .5, throttle: .7, boost: false,
+    controls: Object.freeze({ aileron: .6, elevator: -.5, rudder: .2 }), throttle: .7, boost: false,
     state: Object.freeze({ speed: 70, yaw: -.01 }), previous: Object.freeze({ yaw: 0 }),
   });
   probe.animate(input, .2, 1);
@@ -127,9 +143,12 @@ async function testScene() {
   assert.doesNotMatch(alert.textContent, /DÖNÜŞ/);
   const remaining = pilots[1];
   const previous = remaining.flight;
+  const removed = pilots[0].flight.dynamics.exec;
   game.configure([remaining], false);
+  assert(removed.isDeleted());
   assert(!fleet[0].visible && fleet[1].visible && remaining.flight === previous);
   game.configure([], false);
+  assert.equal(previous.dynamics.exec, null);
   game.draw(step);
   assert.equal(draws, 3);
   const { heightAt, ground } = createTerrain();

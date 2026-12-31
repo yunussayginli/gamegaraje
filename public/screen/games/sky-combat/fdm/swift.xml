@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fdm_config name="GameGaraje Swift" version="2.0" release="BETA">
+  <!-- Kurmaca spor uçağı. AeroMatic Performance sayısal referansı
+       David P. Culp (2003), Erik Hofman (2015), LGPL-2.1-or-later.
+       Özgün varsayımlar ve kaynak ayrımı docs/FLIGHT_DYNAMICS.md içinde kayıtlı. -->
+  <metrics>
+    <wingarea unit="M2">24</wingarea>
+    <wingspan unit="M">11.7</wingspan>
+    <chord unit="M">2.2</chord>
+    <location name="AERORP" unit="M"><x>0</x><y>0</y><z>0</z></location>
+    <location name="EYEPOINT" unit="M"><x>-2</x><y>0</y><z>1</z></location>
+    <location name="VRP" unit="M"><x>0</x><y>0</y><z>0</z></location>
+  </metrics>
+  <mass_balance>
+    <ixx unit="KG*M2">5200</ixx>
+    <iyy unit="KG*M2">10400</iyy>
+    <izz unit="KG*M2">14500</izz>
+    <emptywt unit="KG">2750</emptywt>
+    <location name="CG" unit="M"><x>0</x><y>0</y><z>0</z></location>
+  </mass_balance>
+  <ground_reactions/>
+  <!-- Sabit kütle, gövde X ekseni boyunca lbf cinsinden itki. -->
+  <external_reactions>
+    <force name="drive" frame="BODY">
+      <location unit="M"><x>0</x><y>0</y><z>0</z></location>
+      <direction><x>1</x><y>0</y><z>0</z></direction>
+    </force>
+  </external_reactions>
+  <aerodynamics>
+    <alphalimits unit="RAD"><min>-0.27</min><max>0.23</max></alphalimits>
+    <axis name="LIFT">
+      <function name="aero/swift/lift">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property>
+          <sum>
+            <table>
+              <independentVar lookup="row">aero/alpha-rad</independentVar>
+              <tableData>
+                -3.142  0.00
+                -1.571  0.00
+                -0.45  -0.55
+                -0.27  -1.04
+                 0.00   0.17
+                 0.23   1.20
+                 0.35   0.74
+                 0.60   0.58
+                 1.571  0.00
+                 3.142  0.00
+              </tableData>
+            </table>
+            <product><value>0.064</value><property>fcs/elevator-cmd-norm</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+    <axis name="DRAG">
+      <function name="aero/swift/drag">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property>
+          <sum>
+            <value>0.020</value>
+            <product><value>0.07</value><property>aero/cl-squared</property></product>
+            <product><value>0.20</value><property>aero/mag-beta-rad</property></product>
+            <table>
+              <independentVar lookup="row">aero/alpha-rad</independentVar>
+              <tableData>
+                -1.57 1.2
+                -0.40 0.32
+                -0.24 0.01
+                 0.16 0.00
+                 0.23 0.035
+                 0.35 0.26
+                 1.57 1.2
+              </tableData>
+            </table>
+          </sum>
+        </product>
+      </function>
+    </axis>
+    <axis name="SIDE">
+      <function name="aero/swift/side">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property>
+          <sum>
+            <product><value>-0.8</value><property>aero/beta-rad</property></product>
+            <product><value>0.07</value><property>fcs/rudder-cmd-norm</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+    <axis name="ROLL">
+      <function name="aero/swift/roll">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/bw-ft</property>
+          <sum>
+            <product><value>-0.1</value><property>aero/beta-rad</property></product>
+            <product><value>-0.4</value><property>aero/bi2vel</property><property>velocities/p-rad_sec</property></product>
+            <product><value>0.15</value><property>aero/bi2vel</property><property>velocities/r-rad_sec</property></product>
+            <!-- Kanatçık: 0,18/rad × 0,45 rad tam sapma. -->
+            <product><value>0.081</value><property>fcs/aileron-cmd-norm</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+    <axis name="PITCH">
+      <function name="aero/swift/pitch">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/cbarw-ft</property>
+          <sum>
+            <product><value>-0.50</value><property>aero/alpha-rad</property></product>
+            <product><value>-15</value><property>aero/ci2vel</property><property>velocities/q-rad_sec</property></product>
+            <product><value>-0.32</value><property>fcs/elevator-cmd-norm</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+    <axis name="YAW">
+      <function name="aero/swift/yaw">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/bw-ft</property>
+          <sum>
+            <product><value>0.12</value><property>aero/beta-rad</property></product>
+            <product><value>-0.15</value><property>aero/bi2vel</property><property>velocities/r-rad_sec</property></product>
+            <product><value>-0.035</value><property>fcs/rudder-cmd-norm</property></product>
+            <product><value>-0.006</value><property>fcs/aileron-cmd-norm</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+  </aerodynamics>
+</fdm_config>

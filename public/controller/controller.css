@@ -136,7 +136,15 @@ input:focus { border-color: var(--hazard); }
 .sky-stick.tilt { width: min(29vw, 48vh, 255px); }
 .sky-pad [aria-pressed="true"] { border-color: var(--hazard); color: var(--hazard); }
 .sky-center { width: 100%; flex: 0 0 auto; }
-.sky-center:disabled { opacity: .4; }
+.sky-center:disabled { display: none; }
+.sky-tonneau { display: flex; width: 100%; gap: 5px; }
+.sky-tonneau button { flex: 1; min-width: 0; min-height: 44px; padding: 3px 1px; font: 700 clamp(11px, 1.7vw, 16px) system-ui; touch-action: none; }
+.sky-tonneau button:active { color: var(--hazard); border-color: var(--hazard); }
+.sky-tonneau button:disabled { opacity: .55; }
+@media (max-height: 350px) {
+  .sky-pad .sky-pad-center { gap: 3px; }
+  .sky-message { min-height: 0; line-height: 1.1; }
+}
 .sky-pad .boost { flex: 1; width: 100%; max-height: 24vh; min-height: 44px; touch-action: none; }
 .sky-gas { padding: 2vh 0; border-radius: 18px; background: var(--asphalt-2); font-weight: 800; }
 .sky-gas output { color: var(--hazard); font-size: 1.25em; font-variant-numeric: tabular-nums; }

@@ -1,5 +1,17 @@
 # Sky Combat varlık kaydı
 
+## FDM.0 · Mera
+
+- [Gövde](../tools/fdm/data/aircraft/mera/mera.xml), [motor](../tools/fdm/data/engine/mera145.xml), [pervane](../tools/fdm/data/engine/mera72.xml) ve [kumanda sistemi](../tools/fdm/data/systems/mera-controls.xml) özgün GameGaraje sivil deney modelidir. [ISC telif ve izin metnini](../tools/fdm/data/LICENSE) kopyalarda koru. Üçüncü taraf uçak dosyası alınmadı. Upstream [C172X](https://github.com/JSBSim-Team/jsbsim/blob/v1.2.4/aircraft/c172x/c172x.xml) başlığındaki GPL ve satış yasağı birlikte belirsizlik yarattığı için kullanılmadı.
+- [JSBSim Team v1.2.4](https://github.com/JSBSim-Team/jsbsim/tree/v1.2.4) kaynak arşivi ve çekirdeğin [LGPL 2.1 metni](https://raw.githubusercontent.com/JSBSim-Team/jsbsim/v1.2.4/COPYING) esas alındı. SimGear dosya başlıklarını koru. [Derleme](../tools/fdm/CMakeLists.txt) `.fdm/dist/` içine ayrıca GeographicLib (Charles Karney, MIT), Expat (Thai Open Source Software Center, Clark Cooper ve katkıcılar, MIT) ve [Emscripten](https://github.com/emscripten-core/emscripten/blob/4.0.21/LICENSE) (MIT veya NCSA) bildirimlerini kopyalar.
+- Yalnız yerel deney. Statik WASM dağıtımı öncesinde LGPL §6(a) yolu seçilirse bildirimlerle birlikte kullanılan tam kaynakları, değişiklik tarihlerini, uyarlamaları, yeniden bağlanabilir köprü kaynaklarını veya nesnelerini ve derleme betiklerini sağla. Kullanıcının kendi değişiklikleri ve bunları ayıklamak için tersine mühendislik hakkı korunmalı. `.fdm/jsbsim.tar.gz`, [CMake uyarlaması ve köprü](../tools/fdm/) bu çalışma için saklandı. Yerel sunucu kaynak dağıtımı yapmaz. Dağıtım paketi hazırlanmadı.
+
+## Uçuş motoru · 21 Aralık 2026
+
+- [JSBSim-Team ve katkıcıları](https://github.com/JSBSim-Team/jsbsim/tree/1a2e114d79af2430db02a4f7a4a85328cdc5d403) · LGPL 2.1. [Benedict Lewis'in bağlayıcısı](https://github.com/0x62/jsbsim-wasm/tree/6c09d246ac31a6aa6643608c611a5cdb24231d44) · `@0x62/jsbsim-wasm@1.2.4-beta.4`. SDK MIT, JSBSim içeren WASM için LGPL yükümlülükleri sürer. Paket ikilisi değiştirilmedi. [Bildirim ve lisanslar](../public/screen/vendor/jsbsim/NOTICE.txt) ile MIT telif satırını koru.
+- [Swift XML](../public/screen/games/sky-combat/fdm/swift.xml) GameGaraje tanımıdır. [AeroMatic++ genel Performance tablosu](https://github.com/JSBSim-Team/jsbsim/blob/1a2e114d79af2430db02a4f7a4a85328cdc5d403/utils/aeromatic%2B%2B/AeroHighPerformance.cpp) sayısal kaynaktır. David P. Culp (2003), Erik Hofman (2015), LGPL 2.1 veya sonrası. C++ kodu ya da hazır uçak dosyası aktarılmadı.
+- **Dağıtım öncesi** `npm run flight:sources` çalıştır. [Betik](../tools/flight-sources.mjs) sabitlenmiş iki arşivi indirir ve SHA-256 kontrolü yapar. Git dışında kalan `flight-sources/` dizinini dağıtıma dahil et. `/screen/vendor/jsbsim/` altında `jsbsim_wasm.mjs`, `jsbsim_wasm.wasm`, `COPYING.txt`, `MIT.txt`, `NOTICE.txt`, `jsbsim.tar.gz` ve `binding.tar.gz` birlikte erişilebilir olmalı. Yama ve derleme betikleri ikinci arşivdedir. Kitaplığı değiştirme ve bu değişikliklerde hata ayıklama haklarını koru. Yedi URL yerelde HTTP 200 verdi. Derleme adımları [uçuş kaydında](FLIGHT_DYNAMICS.md).
+
 ## M6.8 · 20 Aralık 2026 denetimi
 
 [Sunucudaki](../server.js) sekiz Sky Combat dosyasının biri özgün M2 yedeği. Kalan yedi dosyanın aşağıdaki üretici ve CC0 kayıtları yeniden kontrol edildi. Bu kapsamda eksik zorunlu atıf veya uyumsuz lisans saptanmadı.

@@ -2,6 +2,8 @@
 
 | Dosya | Kaynak linki | Yazar | Lisans |
 |---|---|---|---|
+| [Mera gövde, motor, pervane ve kumanda XML'leri](../../../tools/fdm/data/) | [Özgün proje kaynağı](../../../tools/fdm/data/aircraft/mera/mera.xml) · yalnız FDM.0 | GameGaraje katkıcıları | [ISC](../../../tools/fdm/data/LICENSE) · Telif ve izin metnini koru. [Motor bildirimleri](../../../docs/ASSET_LICENSES.md#fdm0--mera) |
+| [swift.xml](../../../public/screen/games/sky-combat/fdm/swift.xml) | [AeroMatic++ Performance sayısal verileri](https://github.com/JSBSim-Team/jsbsim/blob/1a2e114d79af2430db02a4f7a4a85328cdc5d403/utils/aeromatic%2B%2B/AeroHighPerformance.cpp) | David P. Culp, Erik Hofman · XML GameGaraje | Kaynak LGPL 2.1 veya sonrası. [JSBSim ve bağlayıcı bildirimleri](../../../docs/ASSET_LICENSES.md) |
 | [turbine.ogg](audio/sky-combat/turbine.ogg), [burner.ogg](audio/sky-combat/burner.ogg) | [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds), [Underwater or space engine rumble](https://opengameart.org/content/underwater-or-space-engine-rumble) | Kenney, gmason · GameGaraje uyarlaması | [CC0 1.0, atıf gerekmiyor](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [cannon.ogg](audio/sky-combat/cannon.ogg) | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | Kenney · GameGaraje uyarlaması | [CC0 1.0, atıf gerekmiyor](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [blast.ogg](audio/sky-combat/blast.ogg) | [Explosions](https://opengameart.org/content/explosions-4), [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | EZduzziteh, Kenney · GameGaraje uyarlaması | [CC0 1.0, atıf gerekmiyor](https://creativecommons.org/publicdomain/zero/1.0/) |

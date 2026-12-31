@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- GameGaraje Mera, 2026. Özgün kurmaca sivil eğitim modeli. SPDX-License-Identifier: ISC (bkz. LICENSE) -->
+<system name="Mera">
+  <channel name="Pilot">
+    <aerosurface_scale name="fcs/mera-aileron-rad">
+      <input>fcs/aileron-cmd-norm</input>
+      <range><min>-0.28</min><max>0.28</max></range>
+    </aerosurface_scale>
+    <aerosurface_scale name="fcs/mera-elevator-rad">
+      <input>fcs/elevator-cmd-norm</input>
+      <range><min>-0.35</min><max>0.35</max></range>
+    </aerosurface_scale>
+    <aerosurface_scale name="fcs/mera-rudder-rad">
+      <input>fcs/rudder-cmd-norm</input>
+      <range><min>-0.4</min><max>0.4</max></range>
+    </aerosurface_scale>
+  </channel>
+</system>

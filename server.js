@@ -105,6 +105,7 @@ function queueFlightInput(io, room, player, data) {
       !Number.isFinite(data.roll) || !Number.isFinite(data.pitch) || !Number.isFinite(data.throttle) ||
       (data.boost !== 0 && data.boost !== 1)) return;
   if (data.keys !== undefined && (!Number.isInteger(data.keys) || data.keys < 0 || data.keys > 15)) return;
+  if (data.tonneau !== undefined && data.tonneau !== -1 && data.tonneau !== 1) return;
   if (data.life !== undefined && (!Number.isSafeInteger(data.life) || data.life < 1)) return;
   player.sequence = data.q;
   const input = {
@@ -112,6 +113,7 @@ function queueFlightInput(io, room, player, data) {
     roll: Math.max(-1, Math.min(1, data.roll)), pitch: Math.max(-1, Math.min(1, data.pitch)),
     throttle: Math.max(0, Math.min(1, data.throttle)), boost: data.boost,
   };
+  if (data.tonneau !== undefined) input.tonneau = data.tonneau;
   if (data.life !== undefined) {
     input.life = data.life;
     input.keys = data.keys ?? 0;
@@ -132,6 +134,22 @@ function queueFlightInput(io, room, player, data) {
 async function start() {
   const lanIp = getLanIp();
   const app = express();
+  if (process.argv.includes('--flight-lab')) {
+    app.use('/flight-lab', express.static(path.join(__dirname, 'tools/flight-lab')));
+  }
+  // Değiştirilebilir WASM kitaplığı. Dağıtım öncesi npm run flight:sources.
+  const vendor = '/screen/vendor/jsbsim/';
+  const sdk = '@0x62/jsbsim-wasm/wasm/';
+  for (const [file, target] of [['jsbsim_wasm.mjs', 'module'], ['jsbsim_wasm.wasm', 'binary']]) {
+    app.get(vendor + file, (_req, res) => {
+      res.links({ license: vendor + 'COPYING.txt', describedby: vendor + 'NOTICE.txt' });
+      const source = require.resolve(sdk + target);
+      res.sendFile(path.basename(source), { root: path.dirname(source) });
+    });
+  }
+  for (const file of ['jsbsim.tar.gz', 'binding.tar.gz']) {
+    app.get(vendor + file, (_req, res) => res.sendFile(file, { root: path.join(__dirname, 'flight-sources') }));
+  }
   app.use(express.static(path.join(__dirname, 'public')));
   app.get('/favicon.ico', (_req, res) => res.status(204).end());
 

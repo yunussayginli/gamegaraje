@@ -1,5 +1,23 @@
 # GameGaraje ilerleme durumu
 
+## 31 Aralık 2026 · FDM.0 kabul edildi
+
+- [Bağımsız JSBSim 1.2.4 deneyi](../tools/fdm/), `package.json` ve `.gitignore` eklentileri tamamlandı. [Derleme, çalıştırma, ölçümler ve sınırlar](FLIGHT_DYNAMICS.md#fdm0--kaynaktan-wasm-deneyi) · [Kararlar](DECISIONS.md) · [Lisanslar](ASSET_LICENSES.md#fdm0--mera). Yerel çıktılar `.fdm/dist/` altında. Oyunun uçuş kodu ve önceki çalışma ağacı korundu.
+- `fdm:setup`, `fdm:build`, `fdm:test`, `fdm:browser`, `fdm:bench` ve `npm test` (20 dosya) geçti. Chrome Worker ve Windows yerel karşılaştırması doğrulandı. Expat biçim uyarısı açık. Telefonlar ve üretim entegrasyonu sınanmadı. FDM.1 için onay bekleniyor.
+
+## 21 Aralık 2026 · Keskin dönüş, makas ve tono
+
+- [Swift ve uçuş yardımcısı](../public/screen/games/sky-combat/fdm/), `flight.mjs`, `aircraft.mjs` ve `chase.mjs` güncellendi. [Kumanda](../public/controller/layouts/sky-flight.js) iki yönlü tono gönderir. [Sunucu](../server.js) yeni alanı doğrular. Açık eski sunucu varsa yeniden başlat, ekranı ve telefonu yenile. [Manevra ölçümleri](FLIGHT_DYNAMICS.md) başlangıç koşullarını ve hız kaybını içerir.
+- `npm test` 20 dosyada geçti. Swift örnekleri yerel JSBSim 1.2.4 ile yeniden üretildi. Chrome'da tek uçak, iki zıt tono, joystick ile makas, üç yatay ekran boyutu ve laboratuvarda Q/E doğrulandı. Sekiz pilotlu [test](../tests/sky-maneuvers.test.js) ve `npm run flight:bench` geçti. Node'da sekiz uçak ortalama 0,155 ms/adım. Fiziksel telefonlarda eşzamanlı çubuk, gaz ve tono kontrolü açık.
+
+## 21 Aralık 2026 · Uçuş dinamiği değişimi
+
+- **Yükleme düzeltmesi** · Chrome'da ilk `jsbsim_wasm.mjs` isteği 404 döndüğünde sekme hatayı saklıyordu. `fdm/engine.mjs` ve `session.js` başarısız yüklemeyi artık aynı odada **Tekrar dene** ile yeniler. İki ardışık 404 sonrasında aynı kumandayla uçuş, lobiye dönüp yeniden başlatma, Worker ve `npm test` (19 dosya) geçti.
+
+- Eski hareket çekirdeği kaldırıldı. [JSBSim adaptörü, Swift ve yardımcı](../public/screen/games/sky-combat/fdm/) önce [tek uçak deneyinde](../tools/flight-lab/), ardından 1–8 pilot için `flight.mjs`, `deathmatch.mjs`, `scene.mjs` ve `aircraft.mjs` içinde doğrulandı. Telefon protokolü ve maç yetkisi korundu. [Karar](DECISIONS.md) ve [dağıtım koşulları](ASSET_LICENSES.md) kayıtlı.
+- `npm test` 19 dosyada geçti. [Yerel karşılaştırma](../tests/sky-dynamics.test.js), `npm run flight:bench`, iki sekizli tarayıcı oturumu, sentetik yön, çatışma ve yeniden katılım denendi. [Ölçümler ve çalıştırma](FLIGHT_DYNAMICS.md) fizik ile kare maliyetini ayırır.
+- **Açık** · Fiziksel [telefon ve TV kabulü](SKY_COMBAT.md#telefonda-kabul-testi), uzun cihaz denemesi ve C++ kaynağından yeniden derleme. İlk değerlendirmede iki yatay yönde komut tepkisini, enerji kaybını ve toparlanmayı kontrol et. Ayar gerekirse önce `fdm/assist.mjs`, `tests/sky-flight.test.js` ve `tests/sky-dynamics.test.js` kullan. Grafik ve HUD çalışması başlatılmadı.
+
 ## 20 Aralık 2026 · M6.8 devam noktası
 
 - M6.1–M6.7 için [son denetim](M6_ACCEPTANCE.md) yapıldı. `npm test` 18 dosyada geçti. Chrome'da tam maç, rövanş, sanal kumandalar, 40 bölme kontrolü ve dört sesli maçın temizliği doğrulandı. [24 ölçüm](M6_8_RESULTS.csv) ve [karşılaştırma](M6_PERFORMANCE.md) kayıtlı.

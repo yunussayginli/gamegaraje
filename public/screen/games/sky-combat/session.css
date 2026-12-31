@@ -21,7 +21,7 @@
 .sky-pilot[data-state="checked"] .sky-status { color: var(--ok); }
 .sky-pilot[data-state="offline"] .sky-status, .sky-pilot[data-state="warning"] .sky-status { color: var(--danger); }
 .sky-session footer { color: var(--muted); font-size: .9em; }
-.sky-session > button { align-self: flex-start; margin-top: 2vh; }
+.sky-recovery { display: flex; flex-wrap: wrap; gap: 1em; margin-top: 2vh; }
 .sky-scene, .sky-scene canvas, .sky-views { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sky-session:not(.is-ready) .sky-scene { visibility: hidden; }
 .sky-session.is-ready { padding: 0; overflow: hidden; display: block; }

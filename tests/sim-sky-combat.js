@@ -106,6 +106,34 @@ async function testSession() {
   session.removePlayer(8);
   assert.equal(returns, 1);
   assert.equal(session.phase, 'closed');
+  // Yükleyici hatasından sonra oda ve pilot korunmalı. Çift tık tek yükleme başlatmalı.
+  const retryGame = def.create(canvas, api);
+  retryGame.addPlayer(pilot(1));
+  retryGame.start();
+  const owner = retryGame.players.get(1);
+  const failure = Object.assign(new Error('JSBSim 404'), { code: 'FDM_LOAD' });
+  const warn = console.warn;
+  const attempts = [];
+  retryGame.loadPreview = () => attempts.push(retryGame.players.get(1));
+  retryGame.panel.classList = { remove() {} };
+  try {
+    console.warn = () => {};
+    for (let i = 1; i <= 2; i++) {
+      retryGame.unavailable(failure);
+      assert.match(retryGame.stage.textContent, /UÇUŞ MOTORU/);
+      const actions = retryGame.panel.children.at(-1);
+      const retry = actions.children[0];
+      assert.equal(retry.textContent, 'Tekrar dene');
+      retry.onclick();
+      retry.onclick();
+      assert(actions.removed && !retryGame.failed);
+      assert.equal(attempts.length, i);
+      assert.equal(attempts.at(-1), owner);
+    }
+  } finally {
+    console.warn = warn;
+    retryGame.destroy();
+  }
   console.log('OK sim-sky-combat');
 }
 

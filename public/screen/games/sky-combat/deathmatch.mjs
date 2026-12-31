@@ -66,7 +66,6 @@ export class Deathmatch {
 
   spawn(p, angle) {
     const r = this.r;
-    const state = position(p);
     let x, z, y, yaw;
     if (angle !== undefined) {
       x = r.startRadius * Math.sin(angle);
@@ -75,6 +74,7 @@ export class Deathmatch {
       yaw = angle;
     } else {
       // En yakın rakibin çevresinde, diğer pilotlardan da uzak bir konum seç.
+      const state = position(p);
       let near = null, best = Infinity;
       for (const q of this.pilots) {
         if (p === q || !valid(q)) continue;
@@ -105,14 +105,10 @@ export class Deathmatch {
       if (clearance < 0) return this.spawn(p, p.slot * Math.PI / 4);
     }
     const f = p.flight;
-    f.neutral();
-    f.resets++;
+    f.relocate({ x, y, z, yaw });
     f.manual = true;
-    f.stalled = false;
     f.notice = '';
     f.recovery = 0;
-    Object.assign(state, { x, y, z, yaw, pitch: 0, bank: 0, speed: 111 });
-    Object.assign(f.previous, state);
     Object.assign(p, {
       life: (p.life || 0) + 1, kills: p.kills || 0, deaths: p.deaths || 0,
       hp: r.health, shield: r.shield, wait: 0, heat: 0, jam: false, delay: 0,

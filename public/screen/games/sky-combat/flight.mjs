@@ -1,8 +1,11 @@
+import { Dynamics, step } from './fdm/engine.mjs';
+import { assist, beginRoll, minRollSpeed } from './fdm/assist.mjs';
+
+export { step };
+
 // Birimler metre, saniye ve radyan. Çizim ve ağ bağımlılığı yok.
 export const radius = 2700;
-export const step = 1 / 60;
 const cruise = 0.62;
-const gravity = 9.81;
 const clamp = (x, low, high) => Math.max(low, Math.min(high, x));
 
 export class FlightClock {
@@ -35,17 +38,34 @@ export function route(time, index, out) {
   out.speed = 111;
 }
 
+// Gövde emniyet payına ek olarak yatışta kanatları ve eğimde burun/kuyruğu denetle.
+function contact(s, heightAt) {
+  if (s.y <= Math.max(0, heightAt(s.x, s.z)) + 5) return true;
+  const { qx: x, qy: y, qz: z, qw: w } = s;
+  const dx = 5.85*(1-2*(y*y+z*z)), dy = 11.7*(x*y+w*z), dz = 11.7*(x*z-w*y);
+  if (s.y+dy <= Math.max(0, heightAt(s.x+dx, s.z+dz)) ||
+      s.y-dy <= Math.max(0, heightAt(s.x-dx, s.z-dz))) return true;
+  const bx = 2*(x*z+w*y), by = 2*(y*z-w*x), bz = 1-2*(x*x+y*y);
+  return s.y-8.86*by <= Math.max(0, heightAt(s.x-8.86*bx, s.z-8.86*bz)) ||
+    s.y+8.3*by <= Math.max(0, heightAt(s.x+8.3*bx, s.z+8.3*bz));
+}
+
 export class Flight {
   constructor(index, time = 0) {
     this.index = index;
-    this.state = {};
-    route(time, index, this.state);
+    this.dynamics = new Dynamics();
+    this.goal = {};
+    this.controls = { aileron: 0, elevator: 0, rudder: 0 };
+    this.auto = { boost: false };
+    route(time, index, this.goal);
+    this.state = this.dynamics.reset(this.goal);
     this.previous = { ...this.state };
     this.manual = false;
     this.stalled = false;
     this.notice = '';
     this.recovery = 0;
     this.resets = 0;
+    this.checkSpawn = true;
     this.neutral();
   }
 
@@ -54,11 +74,15 @@ export class Flight {
     this.throttle = cruise;
     this.boost = false;
     this.boostPulse = 0;
+    this.rollHeld = false;
+    this.rollWarning = 0;
+    this.controls.remaining = 0;
     this.age = 0;
   }
 
-  input({ roll, pitch, throttle, boost, age = 0 }) {
+  input({ roll, pitch, throttle, boost, tonneau = 0, age = 0 }) {
     if (!Number.isFinite(roll) || !Number.isFinite(pitch) || !Number.isFinite(throttle) ||
+        (tonneau !== 0 && tonneau !== -1 && tonneau !== 1) ||
         !Number.isFinite(age) || age < 0 || age >= 0.65 || (boost !== 0 && boost !== 1)) return false;
     this.roll = clamp(roll, -1, 1);
     this.pitch = clamp(pitch, -1, 1);
@@ -66,63 +90,82 @@ export class Flight {
     // İki çizim arasında basılıp bırakılan HIZ sinyalini de uygula.
     if (boost === 1 && !this.boost) this.boostPulse = 0.15;
     this.boost = boost === 1;
+    if (tonneau && !this.rollHeld && !this.recovery && !this.controls.remaining) {
+      if (beginRoll(this.state, tonneau, this.controls)) {
+        this.manual = true;
+        this.rollWarning = 0;
+      } else this.rollWarning = 1.3;
+    }
+    this.rollHeld = !!tonneau;
     if (this.recovery <= 0 && (this.boost || this.throttle !== cruise ||
         Math.abs(this.roll) + Math.abs(this.pitch) >= 0.025)) this.manual = true;
     this.age = age;
     return true;
   }
 
-  reset(time, message) {
-    this.manual = this.stalled = false;
+  relocate(pose) {
+    this.dynamics.reset(pose);
+    this.controls.aileron = this.controls.elevator = this.controls.rudder = 0;
+    Object.assign(this.previous, this.state);
+    this.resets++;
+    this.checkSpawn = true;
+    this.stalled = false;
     this.neutral();
+  }
+
+  reset(time, message) {
+    route(time, this.index, this.goal);
+    this.relocate(this.goal);
+    this.manual = false;
     this.recovery = 1.6;
     this.notice = message;
-    this.resets++;
-    route(time, this.index, this.state);
-    Object.assign(this.previous, this.state);
+  }
+
+  // Tek kişilik gösteride rota yalnızca ileri bakış hedefidir.
+  autopilot(time) {
+    route(time + 4, this.index, this.goal);
+    const s = this.state, a = this.auto;
+    const dx = this.goal.x-s.x, dz = this.goal.z-s.z;
+    const error = Math.atan2(-dx, -dz) - s.yaw;
+    a.roll = clamp(-3*Math.atan2(Math.sin(error), Math.cos(error)), -1, 1);
+    a.pitch = clamp(Math.atan2(this.goal.y-s.y, Math.hypot(dx, dz))/.58, -1, 1);
+    a.throttle = clamp(cruise + (111-s.speed)*.09, 0, 1);
+    return a;
   }
 
   update(time, heightAt, competitive = false) {
     const s = this.state;
+    if (this.checkSpawn) {
+      this.checkSpawn = false;
+      if (contact(s, heightAt)) {
+        if (competitive) return true;
+        return this.reset(time, 'Temas · Rotaya dönüş');
+      }
+    }
     Object.assign(this.previous, s);
     this.age += step;
-    if (this.age > 0.65) this.neutral();
-    if (this.recovery > 0) this.recovery = Math.max(0, this.recovery - step);
-    if (!this.manual) {
-      route(time, this.index, s);
-      if (this.recovery === 0) this.notice = '';
-      return;
-    }
-
-    // Düşük hızda kaldırma ve kumanda etkisi azalır, yüksek hızda dönüş genişler.
-    const authority = clamp((s.speed - 28) / 48, 0.18, 1) * Math.min(1, 120 / s.speed);
-    this.stalled = s.speed < (this.stalled ? 61 : 50);
-    const targetBank = this.roll * 1.3 * authority;
-    const targetPitch = this.stalled ? -0.41 : this.pitch * 0.79 * authority;
-    s.bank += clamp((targetBank - s.bank) * 5.5, -2.5, 2.5) * step;
-    s.pitch += clamp((targetPitch - s.pitch) * 3.4, -1.45, 1.45) * step;
-    const lift = gravity * Math.min(1, (s.speed / 73) ** 2) * (this.stalled ? 0.36 : 1);
-    const thrust = this.boost || this.boostPulse > 0 ? 42 : 1.5 + 26 * this.throttle;
+    if (this.age > .65) this.neutral();
+    this.recovery = Math.max(0, this.recovery - step);
+    const input = this.manual ? this : this.autopilot(time);
+    this.dynamics.advance(assist(s, input, this.controls));
     this.boostPulse = Math.max(0, this.boostPulse - step);
-    const drag = 0.00143 * s.speed ** 2 + Math.abs(s.bank) * 1.8;
-    s.speed = clamp(s.speed + (thrust - drag - gravity * Math.sin(s.pitch)) * step, 28, 188);
-    s.yaw -= 3.6 * lift * Math.sin(s.bank) / s.speed * step;
-    const distance = s.speed * Math.cos(s.pitch) * step;
-    s.x -= Math.sin(s.yaw) * distance;
-    s.z -= Math.cos(s.yaw) * distance;
-    const sink = (gravity - lift * Math.cos(s.bank)) * 1.55;
-    s.y += (s.speed * Math.sin(s.pitch) - sink) * step;
-    if (s.y > 2800) {
-      s.y = 2800;
-      s.pitch = Math.min(0, s.pitch);
+    this.stalled = s.alpha >= (this.stalled ? .19 : .23);
+    this.rollWarning = Math.max(0, this.rollWarning - step);
+    if (!this.recovery) {
+      this.notice = this.stalled ? 'Hız kaybı · Gaz ver' : s.y >= 2670 ? 'İrtifa sınırı' :
+        this.rollWarning ? 'Tono için ' + Math.round(minRollSpeed * 3.6) + ' km/sa · Uçağı düzelt' :
+        this.controls.remaining ? (this.controls.remaining > 0 ? 'Sağ tono' : 'Sol tono') : '';
     }
-    this.notice = this.stalled ? 'Hız kaybı · Gaz ver' : s.y >= 2799 ? 'İrtifa sınırı' : '';
+    const edge = Math.hypot(s.x, s.z);
     if (competitive) {
-      const edge = Math.hypot(s.x, s.z);
       if (edge > 5500) this.notice = 'Sınır · Geri dön';
-      return edge > 6700 || s.y <= Math.max(0, heightAt(s.x, s.z)) + 5;
+      return edge > 6700 || contact(s, heightAt);
     }
-    if (Math.hypot(s.x, s.z) > 6700) this.reset(time, 'Sınır · Rotaya dönüş');
-    else if (s.y <= Math.max(0, heightAt(s.x, s.z)) + 5) this.reset(time, 'Temas · Rotaya dönüş');
+    if (edge > 6700) this.reset(time, 'Sınır · Rotaya dönüş');
+    else if (contact(s, heightAt)) this.reset(time, 'Temas · Rotaya dönüş');
+  }
+
+  dispose() {
+    this.dynamics.dispose();
   }
 }

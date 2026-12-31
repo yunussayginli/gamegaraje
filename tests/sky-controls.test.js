@@ -34,6 +34,9 @@ async function run() {
   stick.emit('pointerdown', point(1, 103, 100));
   assert.equal(pad.readInput().roll, 0);
   stick.emit('pointermove', point(1, 200, 100));
+  const left = get('[data-tonneau="-1"]'), right = get('[data-tonneau="1"]');
+  left.emit('pointerdown', point(10));
+  assert.equal(pad.readInput().tonneau, -1);
   gas.emit('pointerdown', point(2, 100, 150));
   boost.emit('pointerdown', point(3, 100, 100));
   assert.equal(pad.readInput().roll, 1);
@@ -44,6 +47,7 @@ async function run() {
   stick.emit('pointercancel', point(1));
   boost.emit('lostpointercapture', point(3));
   gas.emit('pointerup', point(2));
+  await new Promise((resolve) => setTimeout(resolve, 240));
   assert.deepEqual(pad.readInput(), { roll: 0, pitch: 0, boost: 0, throttle: 0.25 });
 
   const gyro = get('[data-mode="gyro"]');
@@ -77,10 +81,13 @@ async function run() {
   assert(missile.textContent.includes('KİLİTLİ'));
   fire.emit('pointerdown', point(5));
   missile.emit('pointerdown', point(6));
+  right.emit('pointerdown', point(10));
+  assert.equal(pad.readInput().tonneau, 1);
   assert.equal(pad.readInput().keys, 3);
   fire.emit('pointercancel', point(5));
   assert.equal(pad.readInput().keys, 2);
   window.emit('blur');
+  assert.equal(pad.readInput().tonneau, undefined);
   assert.equal(pad.readInput().keys, 0);
   fire.emit('pointerdown', point(7));
   fire.emit('pointerup', point(7));
@@ -91,6 +98,9 @@ async function run() {
   assert.equal(pad.readInput().keys, 0);
   fire.emit('pointerdown', point(9));
   pad.onHud({ combat: { ...combat, live: false } });
+  assert(right.disabled && left.disabled);
+  right.emit('pointerdown', point(10));
+  assert.equal(pad.readInput().tonneau, undefined);
   assert.equal(pad.readInput().keys, 0);
   pad.onHud({ combat: { ...combat, life: 2 } });
   assert.equal(pad.readInput().life, 2);

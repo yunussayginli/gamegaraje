@@ -5,12 +5,22 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "fdm:setup": "python tools/fdm/setup.py",
+    "fdm:build": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/fdm/build.ps1",
+    "fdm:serve": "node tools/fdm/serve.mjs",
+    "fdm:test": "node tools/fdm/smoke.mjs",
+    "fdm:bench": "node tools/fdm/bench.mjs",
+    "fdm:browser": "python tools/fdm/browser.py",
+    "flight:lab": "node server.js --flight-lab",
+    "flight:sources": "node tools/flight-sources.mjs",
+    "flight:bench": "node --expose-gc tools/flight-bench.mjs",
     "test": "node tests/run.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@0x62/jsbsim-wasm": "1.2.4-beta.4",
     "express": "^5.3.0",
     "qrcode": "^1.5.4",
     "selfsigned": "^5.5.0",
